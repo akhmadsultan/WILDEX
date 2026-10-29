@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Wildlife Explorer — Platform Deteksi Satwa & Eksplorasi AI</title>
+  <meta name="description" content="Platform edukasi satwa liar dan deteksi objek real-time bertenaga AI YOLO11n dengan mode eksplorasi interaktif dan misi quest terarah.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core CSS Design System -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- Desktop Sidebar Navigation -->
+  <aside class="app-sidebar" aria-label="Navigasi Utama">
+    <div class="sidebar-brand">
+      <div class="brand-icon" aria-hidden="true">🌿</div>
+      <div class="brand-text">
+        <h1>AI Wildlife</h1>
+        <span class="brand-badge">YOLO11n Explorer</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#dashboard" class="nav-link active" data-view="dashboard-view" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="#explore" class="nav-link" data-view="explore-view" id="nav-explore">
+        <span class="nav-icon">📷</span>
+        <span>Eksplorasi Kamera</span>
+      </a>
+      <a href="#quests" class="nav-link" data-view="quests-view" id="nav-quests">
+        <span class="nav-icon">🎯</span>
+        <span>Misi & Quest</span>
+      </a>
+      <a href="#encyclopedia" class="nav-link" data-view="encyclopedia-view" id="nav-encyclopedia">
+        <span class="nav-icon">📖</span>
+        <span>Ensiklopedia Satwa</span>
+      </a>
+      <a href="#history" class="nav-link" data-view="history-view" id="nav-history">
+        <span class="nav-icon">⏱️</span>
+        <span>Riwayat Sesi</span>
+      </a>
+      <a href="#achievements" class="nav-link" data-view="achievements-view" id="nav-achievements">
+        <span class="nav-icon">🏆</span>
+        <span>Prestasi</span>
+      </a>
+      <a href="#settings" class="nav-link" data-view="settings-view" id="nav-settings">
+        <span class="nav-icon">⚙️</span>
+        <span>Pengaturan & AI</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="system-pill">
+        <span class="status-dot" id="header-status-dot"></span>
+        <span id="header-status-text">Memeriksa AI...</span>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--color-text-muted);">
+        AI Wildlife Explorer v1.0.0
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav-bar" aria-label="Navigasi Seluler">
+    <a href="#dashboard" class="mobile-nav-item active" data-view="dashboard-view">
+      <span class="mobile-nav-icon">📊</span>
+      <span>Home</span>
+    </a>
+    <a href="#explore" class="mobile-nav-item" data-view="explore-view">
+      <span class="mobile-nav-icon">📷</span>
+      <span>Kamera</span>
+    </a>
+    <a href="#quests" class="mobile-nav-item" data-view="quests-view">
+      <span class="mobile-nav-icon">🎯</span>
+      <span>Misi</span>
+    </a>
+    <a href="#encyclopedia" class="mobile-nav-item" data-view="encyclopedia-view">
+      <span class="mobile-nav-icon">📖</span>
+      <span>Katalog</span>
+    </a>
+    <a href="#settings" class="mobile-nav-item" data-view="settings-view">
+      <span class="mobile-nav-icon">⚙️</span>
+      <span>Info</span>
+    </a>
+  </nav>
+
+  <!-- Main View Area -->
+  <main class="app-main" id="main-content">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-title-wrap">
+        <span style="font-size: 1.25rem;">🔍</span>
+        <span style="font-weight: 700; color: #ffffff;">AI Wildlife Explorer</span>
+      </div>
+      <div class="header-user-status">
+        <div class="points-pill" title="Poin Eksplorasi Terkumpul">
+          <span>⭐</span>
+          <span id="user-points-display">0 Poin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="dashboard-view" class="view-section active" aria-labelledby="dash-heading">
+      <div class="dashboard-hero">
+        <div style="max-width: 620px;">
+          <span class="badge badge-animal" style="margin-bottom: 0.75rem;">AI Computer Vision & Wildlife Discovery</span>
+          <h2 id="dash-heading" style="font-size: 2rem; margin-bottom: 0.75rem;">
+            Jelajahi Satwa & Objek Sekitar dengan Kecerdasan Buatan
+          </h2>
+          <p style="margin-bottom: 1.5rem; font-size: 1.05rem; line-height: 1.6;">
+            Arahkan kamera laptop atau ponselmu untuk mengenali spesies fauna, menyelesaikan ekspedisi misi gamifikasi, dan mempelajari fakta ilmiah alam secara real-time.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <button class="btn btn-primary btn-lg action-start-explore" id="btn-hero-explore">
+              <span>📷</span> Mulai Eksplorasi Kamera
+            </button>
+            <button class="btn btn-secondary btn-lg action-open-quests" id="btn-hero-quests">
+              <span>🎯</span> Pilih Misi Quest
+            </button>
+          </div>
+        </div>
+        <div style="font-size: 5.5rem; line-height: 1; opacity: 0.9;" aria-hidden="true">
+          🦅
+        </div>
+      </div>
+
+      <!-- Live Counters -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon emerald">⭐</div>
+          <div class="stat-info">
+            <div class="stat-value" id="dash-points">0</div>
+            <div class="stat-label">Total Poin Ekspedisi</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">🎯</div>
+          <div class="stat-info">
+            <div class="stat-value" id="dash-quests">0</div>
+            <div class="stat-label">Misi Quest Selesai</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon sky">🐾</div>
+          <div class="stat-info">
+            <div class="stat-value" id="dash-discoveries">0</div>
+            <div class="stat-label">Spesies / Kelas Ditemukan</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon rose">⚡</div>
+          <div class="stat-info">
+            <div class="stat-value" id="dash-detections">0</div>
+            <div class="stat-label">Total Deteksi AI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Discoveries Grid -->
+      <div style="margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+          <h3>Penemuan Terbaru Sesi Ini</h3>
+          <a href="#encyclopedia" class="text-emerald" style="font-size: 0.9rem;" data-view="encyclopedia-view">Lihat Semua Ensiklopedia &rarr;</a>
+        </div>
+        <div class="cards-grid" id="dash-recent-discoveries">
+          <!-- Populated dynamically via app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXPLORE (CAMERA + LIVE DETECTION) -->
+    <section id="explore-view" class="view-section" aria-labelledby="explore-heading">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+        <div>
+          <h2 id="explore-heading">Ruang Eksplorasi Real-Time</h2>
+          <p>Pemindaian kamera langsung dengan model Ultralytics YOLO11n</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-danger btn-sm" id="btn-end-session" title="Selesaikan sesi eksplorasi dan simpan rangkuman">
+            <span>🏁</span> Selesaikan Sesi
+          </button>
+        </div>
+      </div>
+
+      <div class="explore-layout">
+        <!-- Camera Stream Viewport -->
+        <div>
+          <div class="camera-container" id="camera-container">
+            <!-- Active Quest HUD Overlay (when quest active) -->
+            <div class="active-quest-hud" id="active-quest-hud" style="display: none;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span class="badge badge-medium">MISI AKTIF</span>
+                  <strong id="quest-hud-title" style="color: #ffffff;">Misi</strong>
+                </div>
+                <div style="font-size: 0.85rem; color: var(--color-amber-400); margin-top: 2px;" id="quest-hud-clue">
+                  Petunjuk
+                </div>
+              </div>
+              <div style="text-align: right; display: flex; align-items: center; gap: 1rem;">
+                <div>
+                  <div id="quest-hud-progress" style="font-size: 0.85rem; font-weight: 700; color: #ffffff;">
+                    Target: 0/1
+                  </div>
+                  <div id="quest-hud-status" style="font-size: 0.75rem; color: var(--color-text-sub);">
+                    Mencari target...
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-close-quest-hud" title="Tinggalkan misi">✕</button>
+              </div>
+            </div>
+
+            <!-- Top HUD badges -->
+            <div class="camera-hud-top">
+              <div class="camera-status-badge" id="camera-status-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Kamera Siap</span>
+              </div>
+              <div class="camera-metrics">
+                <span class="metric-tag" id="inference-latency-badge">AI Idle</span>
+              </div>
+            </div>
+
+            <!-- Video & Canvas Elements -->
+            <video id="camera-feed" class="camera-video" playsinline autoplay muted></video>
+            <canvas id="detection-canvas" class="camera-canvas"></canvas>
+
+            <!-- Placeholder overlay before user starts camera -->
+            <div class="camera-placeholder" id="camera-placeholder">
+              <div class="camera-placeholder-icon">📷</div>
+              <h3 style="margin-bottom: 0.5rem;">Akses Kamera Diperlukan</h3>
+              <p style="max-width: 420px; font-size: 0.9rem; margin-bottom: 1.25rem; color: var(--color-text-sub);">
+                Aplikasi ini memproses frame kamera langsung di browsermu dan mengirimkannya ke backend YOLO11n lokal untuk deteksi real-time.
+              </p>
+              <button class="btn btn-primary btn-lg" onclick="window.exploreController.startCameraSession();" id="btn-start-camera-main">
+                <span>⚡</span> Aktifkan Kamera Laptop / HP
+              </button>
+            </div>
+
+            <!-- Bottom Floating Quick Controls -->
+            <div class="camera-hud-bottom">
+              <button class="btn btn-secondary btn-sm" id="btn-camera-switch" title="Ganti Kamera Depan/Belakang">
+                <span>🔄</span> Ganti Kamera
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-mirror-toggle" title="Cerminkan Tampilan Kamera">
+                <span>🪞</span> Cermin
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="window.exploreController.stopCameraSession();" id="btn-stop-camera">
+                <span>⏹️</span> Matikan
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls Toolbar -->
+          <div class="explore-toolbar">
+            <div class="toolbar-controls">
+              <div class="control-group">
+                <label for="conf-threshold-slider">Ambang Batas Keyakinan (Confidence):</label>
+                <input type="range" id="conf-threshold-slider" class="custom-range" min="10" max="90" value="35" step="5">
+                <strong id="conf-threshold-val" class="text-emerald" style="min-width: 35px;">35%</strong>
+              </div>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--color-text-muted);">
+              Tekan <kbd style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px;">C</kbd> untuk Nyalakan/Matikan
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Detection Feed Panel -->
+        <div class="explore-feed-panel">
+          <div style="border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <h3 style="font-size: 1.05rem;">Objek Terdeteksi Saat Ini</h3>
+              <span class="badge" style="background: rgba(255,255,255,0.1); color: #ffffff;" id="live-total-count">0</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+              <span class="badge badge-animal">Satwa: <strong id="live-animal-count" style="margin-left: 2px;">0</strong></span>
+              <span class="badge badge-object">Objek: <strong id="live-object-count" style="margin-left: 2px;">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Live Objects List -->
+          <div id="live-detections-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="text-align: center; padding: 2rem 1rem; color: var(--color-text-muted);">
+              <div>🔍</div>
+              <div style="margin-top: 0.5rem;">Kamera belum aktif. Tekan tombol aktifkan di atas.</div>
+            </div>
+          </div>
+
+          <div style="font-size: 0.75rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border-subtle); padding-top: 0.5rem; text-align: center;">
+            💡 Klik objek di daftar untuk membuka ensiklopedia dan fakta ilmiahnya.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: QUESTS -->
+    <section id="quests-view" class="view-section" aria-labelledby="quests-heading">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 id="quests-heading">Pusat Misi & Ekspedisi Gamifikasi</h2>
+        <p>Selesaikan tantangan deteksi AI untuk mengumpulkan poin dan membuka lencana ekspedisi.</p>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="filter-pills">
+        <button class="filter-pill active quest-filter-pill" data-category="all">Semua Misi</button>
+        <button class="filter-pill quest-filter-pill" data-category="easy">Tingkat Mudah</button>
+        <button class="filter-pill quest-filter-pill" data-category="medium">Tingkat Sedang</button>
+        <button class="filter-pill quest-filter-pill" data-category="hard">Tingkat Sulit</button>
+        <button class="filter-pill quest-filter-pill" data-category="animal">Satwa Liar</button>
+        <button class="filter-pill quest-filter-pill" data-category="everyday">Objek Sekitar</button>
+        <button class="filter-pill quest-filter-pill" data-category="multi">Tantangan Multi-Target</button>
+      </div>
+
+      <!-- Quests Grid -->
+      <div class="cards-grid" id="quests-grid">
+        <!-- Rendered dynamically by quest.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: ENCYCLOPEDIA -->
+    <section id="encyclopedia-view" class="view-section" aria-labelledby="encyclopedia-heading">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 id="encyclopedia-heading">Ensiklopedia Satwa & Objek</h2>
+        <p>Basis pengetahuan ilmiah terverifikasi untuk seluruh kelas satwa dan objek yang didukung oleh model AI.</p>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 260px; position: relative;">
+          <input type="text" id="encyclopedia-search" placeholder="Cari nama satwa atau objek (misal: Burung, Kucing, Laptop, Botol)..." 
+                 style="width: 100%; padding: 0.75rem 1rem; border-radius: var(--radius-lg); background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); color: #ffffff; font-size: 0.95rem;">
+        </div>
+      </div>
+
+      <div class="filter-pills">
+        <button class="filter-pill active encyclopedia-filter-pill" data-category="all">Semua Entri</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="animal">Satwa Liar & Peliharaan</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="everyday">Objek Umum</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="electronic">Elektronik</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="vehicle">Kendaraan</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="kitchen">Dapur & Makan</button>
+        <button class="filter-pill encyclopedia-filter-pill" data-category="furniture">Furnitur</button>
+      </div>
+
+      <!-- Encyclopedia Grid -->
+      <div class="cards-grid" id="encyclopedia-grid">
+        <!-- Rendered dynamically by encyclopedia.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 5: HISTORY -->
+    <section id="history-view" class="view-section" aria-labelledby="history-heading">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 id="history-heading">Riwayat Sesi Ekspedisi</h2>
+          <p>Catatan statistik dari sesi eksplorasi kamera yang telah diselesaikan.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary btn-sm" id="btn-export-history">
+            <span>📥</span> Ekspor JSON
+          </button>
+          <button class="btn btn-danger btn-sm" id="btn-clear-history">
+            <span>🗑️</span> Hapus Riwayat
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <thead>
+            <tr style="background: var(--color-bg-surface-elevated); border-bottom: 1px solid var(--color-border-subtle);">
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Waktu</th>
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Durasi</th>
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Total Frame</th>
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Deteksi</th>
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Kelas Objek Teramati</th>
+              <th style="padding: 1rem; font-weight: 600; color: var(--color-text-sub); font-size: 0.85rem;">Latensi AI</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Rendered dynamically by history.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 6: ACHIEVEMENTS -->
+    <section id="achievements-view" class="view-section" aria-labelledby="achievements-heading">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 id="achievements-heading">Aula Prestasi Penjelajah</h2>
+        <p>Buka lencana kehormatan dengan menyelesaikan berbagai tantangan eksplorasi dan observasi satwa.</p>
+      </div>
+
+      <div class="cards-grid" id="achievements-grid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 7: SETTINGS & DIAGNOSTICS -->
+    <section id="settings-view" class="view-section" aria-labelledby="settings-heading">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 id="settings-heading">Pengaturan & Diagnostik Sistem AI</h2>
+        <p>Status lingkungan komputasi, model inferensi, dan konfigurasi lokal pengguna.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <!-- AI Diagnostics Card -->
+        <div class="card">
+          <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🤖</span> Diagnostik Model YOLO11n
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.5rem;">
+              <span style="color: var(--color-text-sub);">Perangkat Inferensi (Device):</span>
+              <strong id="diag-device" style="color: var(--color-emerald-400);">Memeriksa...</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.5rem;">
+              <span style="color: var(--color-text-sub);">Bobot Model:</span>
+              <strong id="diag-model">yolo11n.pt</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.5rem;">
+              <span style="color: var(--color-text-sub);">Dukungan Kelas Objek:</span>
+              <strong id="diag-classes">80 Kelas COCO</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle); padding-bottom: 0.5rem;">
+              <span style="color: var(--color-text-sub);">Versi Aplikasi:</span>
+              <strong id="diag-env">v1.0.0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Preferences Card -->
+        <div class="card">
+          <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>⚙️</span> Preferensi Pengguna
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <div style="font-weight: 600;">Efek Suara Sintetis (Web Audio SFX)</div>
+                <div style="font-size: 0.8rem; color: var(--color-text-muted);">Suara nada saat penemuan baru dan tuntas misi</div>
+              </div>
+              <input type="checkbox" id="pref-sound-toggle" checked style="width: 20px; height: 20px; accent-color: var(--color-emerald-400);">
+            </div>
+
+            <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 1rem;">
+              <div style="font-weight: 600; margin-bottom: 0.5rem;">Penyimpanan Data Lokal (LocalStorage)</div>
+              <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.75rem;">
+                Seluruh riwayat, kemajuan quest, dan poin disimpan aman secara lokal di browser kamu (skema v1).
+              </p>
+              <button class="btn btn-danger btn-sm" id="btn-reset-data">
+                <span>⚠️</span> Reset Semua Data Aplikasi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL: Educational Detail Drawer -->
+<div class="modal-backdrop" id="education-modal" role="dialog" aria-modal="true" aria-labelledby="edu-modal-title">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3 id="edu-modal-title">Informasi Edukasi</h3>
+      <button class="btn btn-icon-only" onclick="document.getElementById('education-modal').classList.remove('open');" aria-label="Tutup modal">✕</button>
+    </div>
+    <div class="modal-body" id="edu-modal-body">
+      <!-- Injected dynamically -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="document.getElementById('education-modal').classList.remove('open');">
+        Mengerti
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Session Summary -->
+<div class="modal-backdrop" id="session-summary-modal" role="dialog" aria-modal="true">
+  <div class="modal-container" style="max-width: 580px;">
+    <div class="modal-header">
+      <h3>Hasil Ekspedisi Eksplorasi</h3>
+      <button class="btn btn-icon-only" onclick="document.getElementById('session-summary-modal').classList.remove('open');">✕</button>
+    </div>
+    <div class="modal-body" id="summary-modal-body">
+      <!-- Injected dynamically -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="document.getElementById('session-summary-modal').classList.remove('open');">
+        Tutup & Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Quest Completion Celebration -->
+<div class="modal-backdrop" id="quest-completion-modal" role="dialog" aria-modal="true">
+  <div class="modal-container" style="max-width: 520px;">
+    <div class="modal-body" id="completion-modal-body">
+      <!-- Injected dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirmation Dialog -->
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+  <div class="modal-container" style="max-width: 440px;">
+    <div class="modal-header">
+      <h3 id="confirm-modal-title">Konfirmasi Tindakan</h3>
+      <button class="btn btn-icon-only" onclick="document.getElementById('confirm-modal').classList.remove('open');">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" style="line-height: 1.6; color: var(--color-text-sub);"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('confirm-modal').classList.remove('open');">
+        Batal
+      </button>
+      <button class="btn btn-danger" id="confirm-modal-btn">
+        Lanjutkan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript Application Bootstrap (ES Modules) -->
+<script type="module" src="js/app.js"></script>
+
+</body>
+</html>

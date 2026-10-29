@@ -1,0 +1,74 @@
+[
+  {
+    "id": "first_discovery",
+    "title": "Penjelajah Pemula",
+    "description": "Deteksi objek atau hewan apapun untuk pertama kali menggunakan visi AI.",
+    "icon": "🌱",
+    "points": 25,
+    "condition_type": "total_detections",
+    "threshold": 1
+  },
+  {
+    "id": "first_animal",
+    "title": "Sahabat Alam",
+    "description": "Deteksi salah satu spesies satwa (kucing, anjing, burung, dll.) untuk pertama kalinya.",
+    "icon": "🐾",
+    "points": 50,
+    "condition_type": "animal_detections",
+    "threshold": 1
+  },
+  {
+    "id": "first_quest",
+    "title": "Misi Pertama Tuntas",
+    "description": "Selesaikan ekspedisi quest terarah pertamamu dengan sukses.",
+    "icon": "🎯",
+    "points": 50,
+    "condition_type": "completed_quests",
+    "threshold": 1
+  },
+  {
+    "id": "quest_master_5",
+    "title": "Penakluk Ekspedisi",
+    "description": "Berhasil menuntaskan 5 quest ekspedisi yang berbeda.",
+    "icon": "🏆",
+    "points": 100,
+    "condition_type": "completed_quests",
+    "threshold": 5
+  },
+  {
+    "id": "category_explorer_3",
+    "title": "Pengamat Multidimensi",
+    "description": "Temukan objek dari minimal 3 kategori kelas berbeda (misal: satwa, elektronik, furnitur).",
+    "icon": "🧭",
+    "points": 75,
+    "condition_type": "unique_categories",
+    "threshold": 3
+  },
+  {
+    "id": "fauna_scholar",
+    "title": "Cendekiawan Satwa",
+    "description": "Pelajari dan buka 5 entri ensiklopedia satwa yang berbeda.",
+    "icon": "📚",
+    "points": 100,
+    "condition_type": "unique_animals_viewed",
+    "threshold": 5
+  },
+  {
+    "id": "century_discoveries",
+    "title": "Centurion Radar",
+    "description": "Lakukan pemindaian kumulatif hingga mencapai 100 deteksi objek tervalidasi.",
+    "icon": "⚡",
+    "points": 150,
+    "condition_type": "total_detections",
+    "threshold": 100
+  },
+  {
+    "id": "multi_target_master",
+    "title": "Taktisi Ganda",
+    "description": "Selesaikan quest tantangan multi-target yang memerlukan kombinasi objek.",
+    "icon": "👑",
+    "points": 150,
+    "condition_type": "multi_target_quests",
+    "threshold": 1
+  }
+]

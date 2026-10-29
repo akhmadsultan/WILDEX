@@ -1,0 +1,61 @@
+:root {
+  /* Brand / Nature Palette */
+  --color-forest-950: #050d08;
+  --color-forest-900: #08170e;
+  --color-forest-850: #0d2316;
+  --color-forest-800: #12301f;
+  --color-forest-700: #1b472e;
+  
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  
+  /* Accent / Gamification */
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-rose-500: #f43f5e;
+  --color-rose-400: #fb7185;
+
+  /* Surfaces & Dark Theme */
+  --color-bg-base: #060b08;
+  --color-bg-surface: #0e1712;
+  --color-bg-surface-elevated: #14221a;
+  --color-bg-surface-card: #182820;
+  --color-bg-surface-glass: rgba(14, 23, 18, 0.85);
+
+  /* Borders */
+  --color-border-subtle: #1c3325;
+  --color-border-medium: #274834;
+  --color-border-focus: #10b981;
+
+  /* Typography */
+  --font-family-base: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  --color-text-main: #f0fdf4;
+  --color-text-sub: #9ca3af;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #060b08;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+  --shadow-glow-emerald: 0 0 20px rgba(16, 185, 129, 0.25);
+  --shadow-glow-amber: 0 0 20px rgba(245, 158, 11, 0.25);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}

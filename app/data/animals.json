@@ -1,0 +1,194 @@
+{
+  "bird": {
+    "class_name": "bird",
+    "class_id": 14,
+    "display_name": "Burung",
+    "scientific_name": "Aves",
+    "category": "animal",
+    "short_description": "Hewan vertebrata berdarah panas yang dicirikan oleh bulu, paruh tanpa gigi, dan kemampuan bertelur dengan cangkang keras.",
+    "habitat": "Beragam: hutan tropis, sabana, pesisir pantai, rawa-rawa, hingga kawasan perkotaan di seluruh dunia.",
+    "diet": "Omnivora / Bervariasi: biji-bijian, buah, serangga, nektar, ikan, dan mamalia kecil tergantung spesies.",
+    "iucn_status": "Varies by species (Bervariasi)",
+    "educational_facts": [
+      "Tulang burung memiliki struktur berongga (pneumatik) yang sangat ringan namun kokoh untuk mendukung terbang aerodinamis.",
+      "Sistem pernapasan burung menggunakan kantung udara (air sacs) searah yang sangat efisien dalam menyuplai oksigen tinggi.",
+      "Terdapat lebih dari 10.000 spesies burung hidup di bumi, dari burung kolibri lebah seberat 2 gram hingga burung unta lebih dari 100 kg."
+    ],
+    "behavior": "Burung memiliki vokalisasi kompleks untuk berkomunikasi, menandai teritori, dan ritual kawin serta pola migrasi jarak jauh ribuan kilometer.",
+    "references": "BirdLife International & IUCN Red List of Threatened Species",
+    "icon_emoji": "🦅"
+  },
+  "cat": {
+    "class_name": "cat",
+    "class_id": 15,
+    "display_name": "Kucing",
+    "scientific_name": "Felis catus",
+    "category": "animal",
+    "short_description": "Mamalia karnivora obligat kecil dari keluarga Felidae yang telah didomestikasi oleh manusia selama lebih dari 9.000 tahun.",
+    "habitat": "Kawasan pemukiman manusia, perkotaan, pedesaan, serta hutan sekunder sebagai kucing feral.",
+    "diet": "Karnivora obligat: daging hewan pengerat, burung kecil, ikan, dan serangga.",
+    "iucn_status": "Domesticated / Not Evaluated",
+    "educational_facts": [
+      "Kucing memiliki indra pendengaran ultrasonik luar biasa hingga frekuensi 64.000 Hz, jauh melampaui pendengaran manusia (20.000 Hz).",
+      "Kumis kucing (vibrissae) tertanam dalam jaringan saraf sensorik kaya untuk mengukur lebar celah dalam gelap gulita.",
+      "Mata kucing memiliki lapisan tapetum lucidum yang memantulkan cahaya, meningkatkan penglihatan malam hingga 6 kali lipat."
+    ],
+    "behavior": "Hewan krepuskular (paling aktif saat fajar dan senja), suka menandai wilayah dengan feromon aroma pipi dan mencakar pohon.",
+    "references": "Animal Diversity Web (ADW) & International Society for Feline Medicine",
+    "icon_emoji": "🐱"
+  },
+  "dog": {
+    "class_name": "dog",
+    "class_id": 16,
+    "display_name": "Anjing",
+    "scientific_name": "Canis lupus familiaris",
+    "category": "animal",
+    "short_description": "Subspesies serigala abu-abu yang merupakan mamalia pertama yang dijinakkan manusia lebih dari 15.000 tahun lalu.",
+    "habitat": "Telah beradaptasi di seluruh belahan dunia berdampingan dengan manusia.",
+    "diet": "Omnivora opportunistik / karnivora fakultatif: daging, umbi, biji-bijian, dan sayuran.",
+    "iucn_status": "Domesticated / Not Evaluated",
+    "educational_facts": [
+      "Penciuman anjing 10.000 hingga 100.000 kali lebih sensitif dari manusia berkat hingga 300 juta reseptor olfaktori di hidungnya.",
+      "Anjing mampu membaca ekspresi mikro dan nada bicara manusia dengan tingkat empati sosial yang sangat tinggi.",
+      "Telinga anjing digerakkan oleh 18 otot mandiri yang memungkinkan pelacakan arah gelombang suara secara presisi dalam milidetik."
+    ],
+    "behavior": "Makhluk sosial dengan hierarki kawanan, sangat kooperatif, dan menggunakan kibasan ekor serta vokalisasi beragam.",
+    "references": "American Kennel Club & National Center for Biotechnology Information (NCBI)",
+    "icon_emoji": "🐶"
+  },
+  "horse": {
+    "class_name": "horse",
+    "class_id": 17,
+    "display_name": "Kuda",
+    "scientific_name": "Equus caballus",
+    "category": "animal",
+    "short_description": "Mamalia berkuku satu (ungulata perissodactyla) berpostur anggun yang berperan penting dalam evolusi transportasi dan peradaban manusia.",
+    "habitat": "Padang rumput terbuka, stepa, padang sabana, dan peternakan.",
+    "diet": "Herbivora: rumput segar, jerami gandum, dan biji-bijian kaya serat.",
+    "iucn_status": "Domesticated (Kuda Przewalski: Endangered)",
+    "educational_facts": [
+      "Kuda memiliki mata darat terbesar di antara seluruh mamalia dengan bidang pandang hampir 360 derajat.",
+      "Kuda dapat tidur baik sambil berdiri tegak berkat mekanisme penguncian sendi kaki (stay apparatus) maupun berbaring saat tidur REM.",
+      "Kuda berkomunikasi melalui gerakan telinga, lubang hidung, dan ekspresi wajah yang halus."
+    ],
+    "behavior": "Hewan kawanan (harem/band) yang sangat waspada terhadap predator, dengan respons refleks lari cepat (flight response).",
+    "references": "IUCN Equid Specialist Group & Equine Science Institute",
+    "icon_emoji": "🐴"
+  },
+  "sheep": {
+    "class_name": "sheep",
+    "class_id": 18,
+    "display_name": "Domba",
+    "scientific_name": "Ovis aries",
+    "category": "animal",
+    "short_description": "Mamalia ruminansia berkuku genap berbulu tebal (wol) yang merupakan salah satu hewan ternak tertua dalam sejarah pertanian.",
+    "habitat": "Lereng perbukitan, padang rumput pegunungan, dan padang penggembalaan.",
+    "diet": "Herbivora ruminansia: rerumputan pendek, legum, dan herba berdaun lebar.",
+    "iucn_status": "Domesticated / Not Evaluated",
+    "educational_facts": [
+      "Domba memiliki pupil horizontal lonjong yang memberikan penglihatan periferal luas 270–320 derajat tanpa menoleh.",
+      "Domba memiliki daya ingat visual luar biasa dan mampu mengenali serta mengingat hingga 50 wajah domba lain dan manusia selama bertahun-tahun.",
+      "Lambung domba memiliki 4 kompartemen (rumen, retikulum, omasum, abomasum) untuk mencerna selulosa tanaman secara optimal."
+    ],
+    "behavior": "Insting kawanan (flocking instinct) yang sangat kuat di mana satu ekor bergerak akan diikuti oleh seluruh kelompok demi keselamatan.",
+    "references": "FAO Animal Production and Health Guidelines & ADW",
+    "icon_emoji": "🐑"
+  },
+  "cow": {
+    "class_name": "cow",
+    "class_id": 19,
+    "display_name": "Sapi",
+    "scientific_name": "Bos taurus",
+    "category": "animal",
+    "short_description": "Mamalia herbivora bertubuh besar dari famili Bovidae yang menjadi pilar utama ketahanan pangan agrikultur dunia.",
+    "habitat": "Padang rumput subur, kawasan savana, dan peternakan di seluruh penjuru benua.",
+    "diet": "Herbivora ruminansia: rumput gajah, jerami, silase jagung, dan leguminosa.",
+    "iucn_status": "Domesticated / Not Evaluated",
+    "educational_facts": [
+      "Sapi menghabiskan sekitar 6 hingga 8 jam sehari untuk makan dan 8 jam tambahan untuk memamah biak (ruminasi).",
+      "Sapi memiliki ikatan persahabatan yang erat di dalam kawanannya dan mengalami stres terukur ketika dipisahkan dari sahabatnya.",
+      "Penciuman sapi sangat tajam, dapat mendeteksi aroma aroma sumber air atau tanaman hingga jarak 8 kilometer."
+    ],
+    "behavior": "Hewan tenang yang menyukai rutinitas teratur, peka terhadap nada suara, dan memiliki hierarki sosial kepemimpinan alami.",
+    "references": "Journal of Dairy Science & FAO Livestock Systems",
+    "icon_emoji": "🐄"
+  },
+  "elephant": {
+    "class_name": "elephant",
+    "class_id": 20,
+    "display_name": "Gajah",
+    "scientific_name": "Elephantidae (Loxodonta & Elephas)",
+    "category": "animal",
+    "short_description": "Mamalia darat terbesar di bumi yang dikenal karena belalainya yang multifungsi, gading, dan kecerdasan emosional yang tinggi.",
+    "habitat": "Hutan hujan tropis, sabana Afrika, hutan gugur, dan rawa-rawa Asia.",
+    "diet": "Herbivora megafauna: rumput, kulit kayu, dedaunan, akar pohon, dan buah-buahan liar hingga 150 kg per hari.",
+    "iucn_status": "Endangered (Asia) / Critically Endangered & Endangered (Afrika)",
+    "educational_facts": [
+      "Belalai gajah memiliki lebih dari 40.000 berkas otot mandiri tanpa satu pun tulang, mampu mengangkat batang pohon hingga memungut sebutir kacang kecil.",
+      "Gajah berkomunikasi menggunakan gelombang infrasonik frekuensi rendah (14-24 Hz) yang merambat melalui tanah hingga jarak 10 kilometer.",
+      "Gajah memiliki struktur otak kompleks dengan korteks serebral berkembang pesat yang mampu menunjukkan empati, duka cita, dan kesadaran diri."
+    ],
+    "behavior": "Dipimpin oleh garis matrilineal matriark betina tertua yang memiliki ingatan spasial mendalam tentang rute air di musim kering.",
+    "references": "IUCN SSC Asian Elephant Specialist Group & ElephantVoices Research",
+    "icon_emoji": "🐘"
+  },
+  "bear": {
+    "class_name": "bear",
+    "class_id": 21,
+    "display_name": "Beruang",
+    "scientific_name": "Ursidae",
+    "category": "animal",
+    "short_description": "Mamalia karnivora besar dengan tubuh gempal, cakar kuat tanpa retraksi, dan indra penciuman paling tajam di dunia satwa.",
+    "habitat": "Hutan boreal taiga, pegunungan es kutub (beruang kutub), hutan subtropis, dan rimba hujan Asia Tenggara (beruang madu).",
+    "diet": "Omnivora oportunistik (Kecuali beruang kutub karnivora & panda herbivora): ikan salmon, berry liar, madu, serangga, dan daging.",
+    "iucn_status": "Varies by species (Grizzly: LC, Sun Bear: VU, Polar Bear: VU)",
+    "educational_facts": [
+      "Indra penciuman beruang diperkirakan 7 kali lebih kuat daripada anjing pelacak, mampu mencium bangkai dari jarak 30 kilometer.",
+      "Saat hibernasi musim dingin, detak jantung beruang melambat dari 55 detak/menit menjadi hanya 8–10 detak/menit tanpa kehilangan massa tulang signifikan.",
+      "Meskipun bertubuh besar dan berpenampilan lambat, beruang dapat berlari kencang mencapai kecepatan lebih dari 50 km/jam."
+    ],
+    "behavior": "Mayoritas spesies beruang adalah penyendiri (soliter) dengan teritori jelajah luas kecuali induk betina yang mengasuh anak selama 2-3 tahun.",
+    "references": "IUCN Bear Specialist Group & International Association for Bear Research and Management",
+    "icon_emoji": "🐻"
+  },
+  "zebra": {
+    "class_name": "zebra",
+    "class_id": 22,
+    "display_name": "Zebra",
+    "scientific_name": "Equus quagga / Equus zebra",
+    "category": "animal",
+    "short_description": "Mamalia ungulata asal benua Afrika yang terkenal dengan pola belang hitam-putih monokromatik yang unik pada tiap individu.",
+    "habitat": "Padang rumput terbuka sabana, bukit berbatu kering, dan semak belukar di kawasan Afrika Timur dan Selatan.",
+    "diet": "Herbivora: terutama rerumputan berserat tinggi dan herba sabana.",
+    "iucn_status": "Near Threatened (Plains zebra) / Vulnerable (Mountain zebra)",
+    "educational_facts": [
+      "Pola garis belang setiap zebra bersifat unik mirip sidik jari manusia; tidak ada dua zebra yang memiliki corak belang identik.",
+      "Penelitian ilmiah terkini membuktikan pola belang zebra berfungsi mengacaukan penglihatan lalat tsetse pengisap darah dan predator lari.",
+      "Kulit zebra sebenarnya berwarna hitam di bawah lapisan bulu putih dan hitamnya.",
+      "Zebra dapat berlari zig-zag dengan kecepatan hingga 65 km/jam untuk menghindari sergapan singa dan hyena."
+    ],
+    "behavior": "Hidup dalam kelompok keluarga yang dipimpin seekor kuda jantan (stallion) dengan tingkat kewaspadaan kolektif sangat tinggi.",
+    "references": "IUCN Equid Specialist Group & African Wildlife Foundation",
+    "icon_emoji": "🦓"
+  },
+  "giraffe": {
+    "class_name": "giraffe",
+    "class_id": 23,
+    "display_name": "Jerapah",
+    "scientific_name": "Giraffa camelopardalis",
+    "category": "animal",
+    "short_description": "Hewan darat tertinggi di dunia yang memiliki leher panjang menjulang, lidah prehensil gelap, dan bercak tubuh pelindung.",
+    "habitat": "Sabana kering berhutan akasia dan padang semak belukar terbuka di benua Afrika.",
+    "diet": "Herbivora pengembara: daun pohon akasia muda, pucuk ranting berduri, dan buah-buahan semak.",
+    "iucn_status": "Vulnerable (Rentan punah karena fragmentasi habitat)",
+    "educational_facts": [
+      "Leher jerapah yang mencapai 2 meter panjangnya hanya memiliki 7 ruas tulang belakang (vertebra servikal), sama persis dengan jumlah tulang leher manusia.",
+      "Jantung jerapah berbobot hingga 11 kg dan menghasilkan tekanan darah dua kali lipat manusia untuk memompa darah naik melawan gravitasi ke otak.",
+      "Lidah jerapah panjangnya mencapai 45–50 cm, berwarna ungu kebiruan gelap (kaya melanin) untuk mencegah kulit lidah terbakar sinar matahari saat makan.",
+      "Jerapah hanya membutuhkan tidur singkat sekitar 30 menit hingga 2 jam per hari secara terputus-putus."
+    ],
+    "behavior": "Membentuk kawanan longgar tanpa struktur kepemimpinan permanen (fission-fusion society), sering bertarung leher (necking) antar jantan muda.",
+    "references": "Giraffe Conservation Foundation (GCF) & IUCN SSC Giraffe Specialist Group",
+    "icon_emoji": "🦒"
+  }
+}
