@@ -1,9 +1,11 @@
 /**
- * Explore Mode Controller - Manages real-time AI object detection loop and UI feed.
+ * Explore Mode Controller - Manages real-time AI object detection loop,
+ * mobile camera stream, bbox overlay, and camera controls.
+ * Explore mode shows bbox + label + confidence only. No discovery cards or XP.
  */
 import { camera } from './camera.js';
 import { api } from './api.js';
-import { detectionOverlay } from './detection-overlay.js';
+import { detectionOverlay } from './detection-overlay.js?v=20261122';
 import { storage } from './storage.js';
 import { ui } from './ui.js';
 
@@ -14,115 +16,181 @@ class ExploreController {
     this.loopTimer = null;
     this.sessionStartTime = null;
     this.sessionId = null;
-    
-    // Session metrics
+    this.currentMode = 'explore'; // 'explore' or 'quest'
+    this._visibilityHandler = null;
+
+    // Metrics
     this.totalFrames = 0;
     this.totalDetectionsCount = 0;
     this.observedClasses = new Set();
-    this.observedAnimalClasses = new Set();
-    this.observedObjectClasses = new Set();
     this.latencies = [];
 
-    // Elements cache
+    // Elements
     this.videoEl = null;
     this.canvasEl = null;
-    this.statusBadgeEl = null;
-    this.fpsBadgeEl = null;
-    this.detectionListEl = null;
-    this.totalCountEl = null;
-    this.animalCountEl = null;
-    this.objectCountEl = null;
-    this.confSliderEl = null;
-    this.confValueEl = null;
   }
 
-  init() {
-    this.videoEl = document.getElementById('camera-feed');
-    this.canvasEl = document.getElementById('detection-canvas');
-    this.statusBadgeEl = document.getElementById('camera-status-badge');
-    this.fpsBadgeEl = document.getElementById('inference-latency-badge');
-    this.detectionListEl = document.getElementById('live-detections-list');
-    this.totalCountEl = document.getElementById('live-total-count');
-    this.animalCountEl = document.getElementById('live-animal-count');
-    this.objectCountEl = document.getElementById('live-object-count');
-    this.confSliderEl = document.getElementById('conf-threshold-slider');
-    this.confValueEl = document.getElementById('conf-threshold-val');
+  async init() {
+    // Default to explore camera IDs (quest uses its own IDs via startCameraSession)
+    this.videoEl = document.getElementById('explore-camera-feed');
+    this.canvasEl = document.getElementById('explore-detection-canvas');
 
-    detectionOverlay.init(this.canvasEl, this.videoEl);
+    // Hook for quest mode detection forwarding (set by QuestAdventureController)
+    this.onQuestDetections = null;
 
-    // Listen for window resize to update canvas
+    if (this.canvasEl && this.videoEl) {
+      detectionOverlay.init(this.canvasEl, this.videoEl);
+    }
+
     window.addEventListener('resize', () => {
-      detectionOverlay.resizeToMatchVideo();
+      if (this.isRunning) {
+        detectionOverlay.resizeToMatchVideo();
+      }
     });
 
     // Camera state changes
     camera.onStateChange = (state, message) => {
-      this.updateStatusBadge(state, message);
+      this.updateHudBadges(state, message);
     };
 
-    // Confidence threshold slider
-    if (this.confSliderEl) {
+    // Confidence slider in settings
+    const confSlider = document.getElementById('conf-threshold-slider');
+    const confValue = document.getElementById('conf-threshold-val');
+    if (confSlider) {
       const savedConf = storage.getPreference('confidenceThreshold', 0.35);
-      this.confSliderEl.value = Math.round(savedConf * 100);
-      if (this.confValueEl) this.confValueEl.textContent = `${Math.round(savedConf * 100)}%`;
+      confSlider.value = Math.round(savedConf * 100);
+      if (confValue) confValue.textContent = `${Math.round(savedConf * 100)}%`;
 
-      this.confSliderEl.addEventListener('input', (e) => {
+      confSlider.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value) / 100.0;
-        if (this.confValueEl) this.confValueEl.textContent = `${e.target.value}%`;
+        if (confValue) confValue.textContent = `${e.target.value}%`;
         storage.setPreference('confidenceThreshold', val);
       });
     }
 
-    // Mirror toggle button
-    const mirrorBtn = document.getElementById('btn-mirror-toggle');
-    if (mirrorBtn) {
-      mirrorBtn.addEventListener('click', () => {
+    // Camera switch buttons
+    const switchBtns = document.querySelectorAll('.action-switch-camera');
+    switchBtns.forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await this.handleSwitchCamera();
+      });
+    });
+
+    // Mirror toggle buttons
+    const mirrorBtns = document.querySelectorAll('.action-toggle-mirror');
+    mirrorBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
         const isMirrored = camera.toggleMirror();
         detectionOverlay.setMirrored(isMirrored);
         storage.setPreference('mirrored', isMirrored);
         ui.showToast(isMirrored ? 'Mode Cermin Aktif' : 'Mode Cermin Nonaktif', 'info');
       });
-    }
+    });
 
-    // Camera switch button
-    const switchBtn = document.getElementById('btn-camera-switch');
-    if (switchBtn) {
-      switchBtn.addEventListener('click', async () => {
-        await this.handleSwitchCamera();
-      });
-    }
+    // Zoom buttons binding (1x / 2x pills)
+    this.initZoomControls();
 
-    // End session button
-    const endSessionBtn = document.getElementById('btn-end-session');
-    if (endSessionBtn) {
-      endSessionBtn.addEventListener('click', () => {
-        this.endSessionAndShowSummary();
+    // Hook camera zoom state change to update UI buttons
+    camera.onZoomChange = (currentZoom) => {
+      this.updateZoomButtonsUi(currentZoom);
+    };
+
+    // Global visibilitychange listener for auto-resume when returning to browser
+    document.addEventListener('visibilitychange', () => {
+      this.handleVisibilityChange();
+    });
+  }
+
+  initZoomControls() {
+    const zoomContainers = document.querySelectorAll('.camera-zoom-pill');
+    zoomContainers.forEach(container => {
+      const btns = container.querySelectorAll('.camera-zoom-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const targetZoom = parseFloat(btn.dataset.zoom) || 1.0;
+          await camera.setZoom(targetZoom);
+        });
       });
+    });
+  }
+
+  updateZoomButtonsUi(currentZoom) {
+    const zoomBtns = document.querySelectorAll('.camera-zoom-btn');
+    zoomBtns.forEach(btn => {
+      const zVal = parseFloat(btn.dataset.zoom) || 1.0;
+      const isClose = Math.abs(zVal - currentZoom) < 0.3;
+      btn.classList.toggle('active', isClose);
+    });
+  }
+
+  async handleVisibilityChange() {
+    if (document.hidden) {
+      // Tab/App moved to background: pause camera stream to save battery and avoid lockup
+      if (this.isRunning) {
+        this._wasRunningBeforeHide = true;
+        this._lastActiveMode = this.currentMode;
+        this._lastVideoId = this.videoEl ? this.videoEl.id : null;
+        this._lastCanvasId = this.canvasEl ? this.canvasEl.id : null;
+        this.pauseCameraSession();
+      }
+    } else {
+      // Returned from background / another app
+      if (this._wasRunningBeforeHide) {
+        this._wasRunningBeforeHide = false;
+        // Verify user is still on an active camera screen
+        const activeScreen = document.querySelector('.game-screen.active');
+        const activeId = activeScreen ? activeScreen.id : '';
+        const isCameraScreen = activeId === 'screen-quest-gameplay' || activeId === 'screen-explore-gameplay';
+
+        if (isCameraScreen && this._lastVideoId && this._lastCanvasId) {
+          try {
+            await this.startCameraSession(this._lastActiveMode || 'explore', this._lastVideoId, this._lastCanvasId);
+          } catch (err) {
+            console.warn('Auto-resume camera failed on visibility return:', err);
+          }
+        }
+      }
     }
   }
 
-  updateStatusBadge(state, message) {
-    if (!this.statusBadgeEl) return;
-    const dot = this.statusBadgeEl.querySelector('.status-dot');
-    const text = this.statusBadgeEl.querySelector('.status-text');
-
-    if (text) text.textContent = message || state;
-    if (dot) {
-      dot.className = 'status-dot';
-      if (state === 'active') dot.classList.add('emerald');
-      else if (state === 'requesting') dot.classList.add('amber');
-      else if (state === 'error') dot.classList.add('rose');
-    }
+  pauseCameraSession() {
+    this.isRunning = false;
+    clearTimeout(this.loopTimer);
+    camera.stop();
+    detectionOverlay.clear();
+    this.updateHudBadges('stopped', 'Kamera Dijeda');
   }
 
-  async startCameraSession() {
+  updateHudBadges(state, message) {
+    const statusDots = document.querySelectorAll('.camera-status-dot');
+    const statusTexts = document.querySelectorAll('.camera-status-text');
+
+    statusTexts.forEach(el => { el.textContent = message || state; });
+    statusDots.forEach(dot => {
+      dot.className = 'camera-status-dot';
+      if (state === 'active') dot.classList.add('status-active');
+      else if (state === 'requesting') dot.classList.add('status-requesting');
+      else if (state === 'error') dot.classList.add('status-error');
+    });
+  }
+
+  async startCameraSession(mode = 'explore', targetVideoId = 'camera-feed', targetCanvasId = 'detection-canvas') {
+    this.currentMode = mode;
+    this.videoEl = document.getElementById(targetVideoId);
+    this.canvasEl = document.getElementById(targetCanvasId);
+
+    if (this.canvasEl && this.videoEl) {
+      detectionOverlay.init(this.canvasEl, this.videoEl);
+    }
+
     try {
       const preferredDevice = storage.getPreference('selectedCameraId', null);
       await camera.start(this.videoEl, preferredDevice);
-      
+
       const isMirrored = storage.getPreference('mirrored', false);
       if (isMirrored) {
-        camera.isMirrored = false; // reset
+        camera.isMirrored = false;
         camera.toggleMirror();
         detectionOverlay.setMirrored(true);
       }
@@ -132,358 +200,134 @@ class ExploreController {
       this.totalFrames = 0;
       this.totalDetectionsCount = 0;
       this.observedClasses.clear();
-      this.observedAnimalClasses.clear();
-      this.observedObjectClasses.clear();
       this.latencies = [];
 
-      // Create backend session
       try {
-        const sessRes = await api.startSession('explore');
+        const sessRes = await api.startSession(mode);
         this.sessionId = sessRes.session_id;
       } catch (_) {
-        this.sessionId = `client_sess_${Date.now()}`;
+        this.sessionId = `sess_${Date.now()}`;
       }
 
-      // Hide placeholder
-      const placeholder = document.getElementById('camera-placeholder');
-      if (placeholder) placeholder.style.display = 'none';
+      window.addEventListener('pagehide', () => this.stopCameraSession(), { once: true });
 
-      // Start controlled loop
       this.scheduleNextFrame(100);
-      ui.showToast('Kamera terhubung. Memulai pemindaian AI...', 'success');
+      ui.showToast('Kamera terhubung! AI siap mendeteksi.', 'success');
     } catch (err) {
-      ui.showToast('Gagal mengaktifkan kamera. Periksa izin perangkat.', 'error');
+      console.error('Camera start error:', err);
+      ui.showToast('Gagal mengakses kamera. Periksa izin di browsermu.', 'error');
+      throw err;
     }
   }
 
   stopCameraSession() {
     this.isRunning = false;
+    this._wasRunningBeforeHide = false;
     clearTimeout(this.loopTimer);
     camera.stop();
     detectionOverlay.clear();
-
-    const placeholder = document.getElementById('camera-placeholder');
-    if (placeholder) placeholder.style.display = 'flex';
-
-    this.updateStatusBadge('stopped', 'Kamera Berhenti');
+    this.updateHudBadges('stopped', 'Kamera Dimatikan');
   }
 
-  scheduleNextFrame(delay = 250) {
+  scheduleNextFrame(delay = 60) {
     if (!this.isRunning) return;
     this.loopTimer = setTimeout(() => this.processFrame(), delay);
   }
 
   async processFrame() {
-    if (!this.isRunning || this.inFlight) {
-      return;
-    }
+    if (!this.isRunning || this.inFlight) return;
 
     this.inFlight = true;
     try {
-      const blob = await camera.captureFrameBlob(0.85);
+      // Quest: capture dengan resolusi 640px/jpg 0.75 agar detail tekstur
+      // bulu merak, sisik iguana, atau layar monitor tetap tajam terbaca YOLO.
+      const isQuest = this.currentMode === 'quest';
+      const blob = await camera.captureFrameBlob(isQuest ? 0.75 : 0.75, isQuest ? 640 : 640);
       if (!blob) {
         this.inFlight = false;
-        this.scheduleNextFrame(250);
+        this.scheduleNextFrame(60);
         return;
       }
 
-      const conf = storage.getPreference('confidenceThreshold', 0.35);
+      // Quest mode uses conf=0.25 so raw candidate detections reach backend, where per-class
+      // thresholds (e.g. peacock: 0.30, iguana: 0.35) and streak validation are enforced.
+      // Explore (yolo11n): pakai slider user (default 0.35).
+      const conf = this.currentMode === 'quest'
+        ? 0.25
+        : storage.getPreference('confidenceThreshold', 0.35);
       const startTime = performance.now();
-      
-      const response = await api.detectFrame(blob, conf);
-      const roundTripMs = performance.now() - startTime;
+      // Pass mode so backend routes to the correct model:
+      //   'explore' → yolo11n (COCO 80)
+      //   'quest'   → yolov8s-worldv2 (QUEST_SPECIES_CLASSES)
+      // Quest: kirim target aktif agar backend menyempitkan prompt YOLO-World
+      // dan melabel ulang deteksi mentah ke hewan quest tersebut.
+      const questTarget = this.currentMode === 'quest' && typeof window.__getQuestTarget === 'function'
+        ? window.__getQuestTarget()
+        : null;
+      const response = await api.detectFrame(blob, conf, this.currentMode, questTarget);
+      const totalRoundTrip = performance.now() - startTime;
 
       if (response && response.success) {
         this.totalFrames += 1;
         this.latencies.push(response.inference_time_ms);
 
-        // Update latency badge
-        if (this.fpsBadgeEl) {
-          this.fpsBadgeEl.textContent = `${response.inference_time_ms} ms backend | ${Math.round(roundTripMs)} ms total`;
-        }
+        // Update latency chips
+        const latencyChips = document.querySelectorAll('.latency-chip-val');
+        latencyChips.forEach(chip => {
+          chip.textContent = `${response.inference_time_ms} ms (${Math.round(totalRoundTrip)} ms total)`;
+        });
 
         // Draw overlay
         detectionOverlay.draw(response.detections, response.image_width, response.image_height);
 
-        // Update detection counts and list
+        // Process detections
         this.handleDetections(response.detections);
 
-        // Notify active quest if quest is listening
-        if (window.activeQuestController && typeof window.activeQuestController.onDetections === 'function') {
-          window.activeQuestController.onDetections(response.detections);
+        // If quest mode active, forward to quest adventure controller
+        if (this.currentMode === 'quest' && typeof this.onQuestDetections === 'function') {
+          this.onQuestDetections(response.detections);
         }
       }
     } catch (err) {
-      console.warn('Frame detection error:', err);
+      console.warn('Frame processing error:', err);
     } finally {
       this.inFlight = false;
-      const interval = storage.getPreference('captureIntervalMs', 250);
+      const interval = storage.getPreference('captureIntervalMs', 60);
       this.scheduleNextFrame(interval);
     }
   }
 
   handleDetections(detections) {
-    let animalCount = 0;
-    let objectCount = 0;
+    if (!detections || detections.length === 0) return;
 
     detections.forEach(det => {
       this.totalDetectionsCount += 1;
       this.observedClasses.add(det.class_name);
-      
-      if (det.category === 'animal') {
-        animalCount += 1;
-        this.observedAnimalClasses.add(det.class_name);
-      } else {
-        objectCount += 1;
-        this.observedObjectClasses.add(det.class_name);
-      }
-
-      // Record discovery to storage & play sound on first discovery
-      const prevDiscovered = storage.getDiscoveredClasses()[det.class_name.toLowerCase()];
-      storage.recordDiscovery(det.class_name, det.category);
-      if (!prevDiscovered) {
-        ui.playDiscoverySound();
-        ui.showToast(`Penemuan Baru: ${det.display_name}!`, 'success', 2500);
-      }
     });
 
-    // Update Live Count Elements
-    if (this.totalCountEl) this.totalCountEl.textContent = detections.length;
-    if (this.animalCountEl) this.animalCountEl.textContent = animalCount;
-    if (this.objectCountEl) this.objectCountEl.textContent = objectCount;
-
-    // Render Detection List in Sidebar Panel
-    this.renderDetectionList(detections);
-  }
-
-  renderDetectionList(detections) {
-    if (!this.detectionListEl) return;
-
-    if (detections.length === 0) {
-      this.detectionListEl.innerHTML = `
-        <div style="text-align: center; padding: 2rem 1rem; color: var(--color-text-muted);">
-          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🔍</div>
-          <div>Mengarahkan kamera ke sekeliling untuk mendeteksi objek & satwa...</div>
-        </div>
-      `;
-      return;
-    }
-
-    this.detectionListEl.innerHTML = '';
-    detections.forEach((det, idx) => {
-      const item = document.createElement('div');
-      const isAnimal = det.category === 'animal';
-      item.className = `detection-item ${isAnimal ? 'is-animal' : 'is-object'}`;
-      item.id = `det-item-${idx}`;
-
-      const pct = Math.round(det.confidence * 100);
-
-      item.innerHTML = `
-        <div>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <strong>${det.display_name}</strong>
-            <span class="badge ${isAnimal ? 'badge-animal' : 'badge-object'}">
-              ${isAnimal ? 'Satwa' : det.category}
-            </span>
-          </div>
-          <div style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 2px;">
-            ${det.class_name}
-          </div>
-        </div>
-        <div style="text-align: right;">
-          <div style="font-size: 0.85rem; font-weight: 700; color: ${isAnimal ? 'var(--color-emerald-400)' : 'var(--color-sky-400)'};">
-            ${pct}%
-          </div>
-          <div class="confidence-bar-wrap">
-            <div class="confidence-bar-fill" style="width: ${pct}%; background: ${isAnimal ? 'var(--color-emerald-400)' : 'var(--color-sky-400)'};"></div>
-          </div>
-        </div>
-      `;
-
-      // Click to open education card
-      item.addEventListener('click', () => {
-        this.openEducationDrawer(det.class_name);
-      });
-
-      this.detectionListEl.appendChild(item);
-    });
-  }
-
-  async openEducationDrawer(className) {
-    try {
-      const cardData = await api.getEducation(className);
-      const modal = document.getElementById('education-modal');
-      const title = document.getElementById('edu-modal-title');
-      const body = document.getElementById('edu-modal-body');
-
-      if (!modal || !cardData) return;
-
-      const data = cardData.data;
-      title.textContent = data.display_name || className;
-
-      let html = '';
-      if (cardData.type === 'animal') {
-        html = `
-          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-            <div style="font-size: 3rem; background: rgba(16, 185, 129, 0.15); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-              ${data.icon_emoji || '🐾'}
-            </div>
-            <div>
-              <h3 style="margin-bottom: 2px;">${data.display_name}</h3>
-              <p style="font-style: italic; color: var(--color-emerald-400);">${data.scientific_name || ''}</p>
-              <span class="badge badge-animal" style="margin-top: 4px;">Status IUCN: ${data.iucn_status || 'Tidak Tersedia'}</span>
-            </div>
-          </div>
-          <p style="margin-bottom: 1rem; line-height: 1.6;">${data.short_description || ''}</p>
-          <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); margin-bottom: 1rem;">
-            <div style="margin-bottom: 0.5rem;"><strong>🌍 Habitat:</strong> <span style="color: var(--color-text-sub);">${data.habitat || '-'}</span></div>
-            <div><strong>🥗 Pola Makan (Diet):</strong> <span style="color: var(--color-text-sub);">${data.diet || '-'}</span></div>
-          </div>
-          <h4 style="margin-bottom: 0.5rem; color: var(--color-emerald-400);">Fakta Ilmiah Terverifikasi:</h4>
-          <ul style="padding-left: 1.25rem; color: var(--color-text-sub); margin-bottom: 1rem;">
-            ${(data.educational_facts || []).map(f => `<li style="margin-bottom: 0.35rem;">${f}</li>`).join('')}
-          </ul>
-          <div style="font-size: 0.8rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border-subtle); padding-top: 0.75rem;">
-            Sumber Referensi: ${data.references || 'IUCN Red List & Basis Data Satwa'}
-          </div>
-        `;
-      } else {
-        html = `
-          <div style="margin-bottom: 1.25rem;">
-            <span class="badge badge-object" style="margin-bottom: 0.5rem;">Kategori: ${data.category || 'Objek'}</span>
-            <h3>${data.display_name}</h3>
-            <p style="margin-top: 0.5rem; color: var(--color-text-sub); line-height: 1.6;">${data.description || ''}</p>
-          </div>
-          <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); font-size: 0.85rem; color: var(--color-text-muted);">
-            Objek ini didukung oleh model YOLO11n dengan label COCO standar: <code>${data.class_name}</code>.
-          </div>
-        `;
-      }
-
-      body.innerHTML = html;
-      ui.openModal('education-modal');
-    } catch (err) {
-      ui.showToast('Gagal memuat informasi edukasi objek.', 'error');
-    }
+    // In Explore mode: no bottom-sheet, no XP, no discovery card.
+    // Bounding boxes + labels + confidence are shown via detectionOverlay.draw() in processFrame().
+    // Nothing extra to do here.
   }
 
   async handleSwitchCamera() {
-    const devices = await camera.getDevices();
-    if (devices.length <= 1) {
-      ui.showToast('Hanya 1 perangkat kamera yang terdeteksi.', 'warning');
-      return;
-    }
-
-    const currentId = camera.activeDeviceId;
-    let nextIdx = 0;
-    const currentIdx = devices.findIndex(d => d.deviceId === currentId);
-    if (currentIdx !== -1) {
-      nextIdx = (currentIdx + 1) % devices.length;
-    }
-
-    const nextDevice = devices[nextIdx];
-    storage.setPreference('selectedCameraId', nextDevice.deviceId);
-    await camera.switchCamera(nextDevice.deviceId);
-    ui.showToast(`Beralih ke: ${nextDevice.label || `Kamera ${nextIdx + 1}`}`, 'info');
-  }
-
-  async endSessionAndShowSummary() {
-    if (!this.sessionStartTime) {
-      ui.showToast('Tidak ada sesi eksplorasi aktif.', 'info');
-      return;
-    }
-
-    const durationSeconds = Math.round((Date.now() - this.sessionStartTime) / 1000);
-    const avgLatency = this.latencies.length > 0
-      ? Math.round(this.latencies.reduce((a, b) => a + b, 0) / this.latencies.length)
-      : 0;
-
-    const summary = {
-      session_id: this.sessionId || `sess_${Date.now()}`,
-      duration_seconds: durationSeconds,
-      total_frames: this.totalFrames,
-      total_detections: this.totalDetectionsCount,
-      unique_classes: Array.from(this.observedClasses),
-      animal_classes: Array.from(this.observedAnimalClasses),
-      object_classes: Array.from(this.observedObjectClasses),
-      avg_latency_ms: avgLatency
-    };
-
-    // Stop camera loop
-    this.stopCameraSession();
-
-    // Persist session to local storage
-    storage.recordSession(summary);
-
-    // Submit session to backend
     try {
-      if (this.sessionId) {
-        await api.submitSessionSummary(this.sessionId, summary);
+      const devices = await camera.getDevices();
+      if (devices.length < 2) {
+        ui.showToast('Hanya ada 1 kamera yang terdeteksi di perangkat ini.', 'info');
+        return;
       }
-    } catch (_) {}
 
-    // Display Summary Modal
-    this.displaySummaryModal(summary);
-  }
+      const currentId = camera.activeDeviceId;
+      const currentIndex = devices.findIndex(d => d.deviceId === currentId);
+      const nextDevice = devices[(currentIndex + 1) % devices.length];
 
-  displaySummaryModal(summary) {
-    const modal = document.getElementById('session-summary-modal');
-    const body = document.getElementById('summary-modal-body');
-    if (!modal || !body) return;
-
-    body.innerHTML = `
-      <div style="text-align: center; margin-bottom: 1.5rem;">
-        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🌿</div>
-        <h2>Rangkuman Ekspedisi Eksplorasi</h2>
-        <p style="color: var(--color-text-sub);">Analitik aktivitas pemindaian computer vision AI</p>
-      </div>
-
-      <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 1.5rem;">
-        <div class="stat-card">
-          <div class="stat-icon emerald">⏱️</div>
-          <div class="stat-info">
-            <div class="stat-value">${summary.duration_seconds} dtk</div>
-            <div class="stat-label">Durasi Eksplorasi</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon sky">🖼️</div>
-          <div class="stat-info">
-            <div class="stat-value">${summary.total_frames}</div>
-            <div class="stat-label">Frame Diproses</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon emerald">🐾</div>
-          <div class="stat-info">
-            <div class="stat-value">${summary.animal_classes.length}</div>
-            <div class="stat-label">Satwa Berbeda</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon amber">📦</div>
-          <div class="stat-info">
-            <div class="stat-value">${summary.unique_classes.length}</div>
-            <div class="stat-label">Total Kelas Terdeteksi</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); margin-bottom: 1rem;">
-        <div style="font-weight: 600; margin-bottom: 0.5rem;">Spesies & Objek yang Ditemukan:</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
-          ${summary.unique_classes.length > 0 
-            ? summary.unique_classes.map(c => `<span class="badge ${summary.animal_classes.includes(c) ? 'badge-animal' : 'badge-object'}">${c}</span>`).join('') 
-            : '<span style="color: var(--color-text-muted);">Belum ada objek yang terekam.</span>'}
-        </div>
-      </div>
-
-      <div style="font-size: 0.8rem; color: var(--color-text-muted); text-align: center;">
-        Rata-rata Latensi AI YOLO11n: ${summary.avg_latency_ms} ms per frame
-      </div>
-    `;
-
-    ui.openModal('session-summary-modal');
+      storage.setPreference('selectedCameraId', nextDevice.deviceId);
+      await camera.switchCamera(nextDevice.deviceId);
+      ui.showToast(`Kamera diganti: ${nextDevice.label || 'Kamera Baru'}`, 'info');
+    } catch (err) {
+      ui.showToast('Gagal mengganti kamera.', 'error');
+    }
   }
 }
 

@@ -11,7 +11,7 @@ cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     raise RuntimeError("Kamera tidak dapat dibuka. Periksa webcam kamu.")
 
-print("AI Wildlife Explorer aktif. Tekan Q untuk keluar.")
+print("WILDEX aktif. Tekan Q untuk keluar.")
 
 while True:
     ret, frame = cap.read()
@@ -28,7 +28,7 @@ while True:
 
     annotated_frame = results[0].plot()
 
-    cv2.imshow("AI Wildlife Explorer - YOLO", annotated_frame)
+    cv2.imshow("WILDEX - YOLO", annotated_frame)
 
     if cv2.waitKey(1) & 0xFF == ord("q"):
         break

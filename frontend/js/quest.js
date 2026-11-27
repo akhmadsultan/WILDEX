@@ -1,336 +1,704 @@
 /**
- * Quest Controller - Gamification engine, state machine, and target validation HUD.
+ * Quest Adventure Controller — 8-Animal Wildlife Quest.
+ *
+ * Implements the full Quest flow:
+ *   Instructions → NameInput → Silhouette+Clue → Camera (5s streak) →
+ *   Validation Overlay (Satwa Tidak Sesuai / Satwa Sesuai) →
+ *   Discovery Card → Next Animal → Completion → Leaderboard
+ *
+ * Timer: 15 minutes countdown displayed in HUD.
+ * Validation: 5-second consistent detection streak before calling backend.
+ * Camera: stopped when user exits or completes quest.
  */
 import { api } from './api.js';
 import { storage } from './storage.js';
 import { ui } from './ui.js';
+import { explore } from './explore.js?v=20261122';
+import { getAnimalSilhouette, getTrophyIllustration } from './animal-art.js?v=20261122c';
 
-class QuestController {
+// Quest constants
+const QUEST_TIME_LIMIT_MS  = 15 * 60 * 1000;   // 15 minutes
+const STREAK_REQUIRED_MS   = 3500;              // 3.5 seconds hold (lebih responsif untuk scanning layar/kamera hp)
+const STREAK_FRESHNESS_MS  = 5000;              // reset if no fresh match within this window (5000ms gives stable CPU margin)
+const STREAK_MIN_FRAMES    = 2;                 // min. matching frames before validation (was 3)
+
+class QuestAdventureController {
   constructor() {
-    this.quests = [];
-    this.activeQuest = null;
-    this.matchedTargets = new Set();
-    this.isCompleted = false;
-    this.filterCategory = 'all';
+    // Session state
+    this.sessionId      = null;
+    this.playerId       = null;
+    this.currentIndex   = 0;
+    this.totalAnimals   = 8;
+    this.targetAnimal   = null;
+    this.allTargets     = [];
+    this.silhouetteVisible = true;
 
-    // HUD element cache
-    this.hudEl = null;
-    this.hudTitleEl = null;
-    this.hudClueEl = null;
-    this.hudProgressEl = null;
-    this.hudStatusEl = null;
+    // Camera view state: 'clue' | 'camera'
+    this._cameraView = 'clue';
+
+    // 5-second streak state
+    this._streakStart       = null;  // timestamp when streak started
+    this._streakActive      = false;
+    this._lastMatchAt       = null;  // timestamp of last matching detection
+    this._matchFrameCount   = 0;     // consecutive matching frames seen
+    this._lastDetectedClasses = [];
+    this._streakRafId       = null;  // requestAnimationFrame id for UI tick
+    this._pendingValidation = false;
+    this._postValidationCooldown = false;
+    this._nextTargetAnimal = null;
+
+    // 15-minute countdown
+    this._questStartTime  = null;
+    this._timerInterval   = null;
+    this._timerExpired    = false;
   }
 
   async init() {
-    this.hudEl = document.getElementById('active-quest-hud');
-    this.hudTitleEl = document.getElementById('quest-hud-title');
-    this.hudClueEl = document.getElementById('quest-hud-clue');
-    this.hudProgressEl = document.getElementById('quest-hud-progress');
-    this.hudStatusEl = document.getElementById('quest-hud-status');
-
-    // Make this controller globally accessible for explore frame events
-    window.activeQuestController = this;
-
-    // Load quests from API
-    await this.loadQuests();
-
-    // Close HUD button
-    const closeHudBtn = document.getElementById('btn-close-quest-hud');
-    if (closeHudBtn) {
-      closeHudBtn.addEventListener('click', () => {
-        this.cancelActiveQuest();
-      });
-    }
-
-    // Filter pills in Quests view
-    const filterPills = document.querySelectorAll('.quest-filter-pill');
-    filterPills.forEach(pill => {
-      pill.addEventListener('click', (e) => {
-        filterPills.forEach(p => p.classList.remove('active'));
-        e.target.classList.add('active');
-        this.filterCategory = e.target.dataset.category || 'all';
-        this.renderQuestGrid();
-      });
-    });
-  }
-
-  async loadQuests() {
+    // Prefetch all 6 quest targets for silhouette rendering
     try {
-      this.quests = await api.getQuests();
-      this.renderQuestGrid();
+      this.allTargets = await api.getQuestAdventureTargets();
     } catch (err) {
-      console.error('Failed to load quests:', err);
+      console.warn('Could not prefetch quest targets:', err);
+    }
+
+    // Trophy on completion screen
+    const trophyEl = document.getElementById('completion-trophy-container');
+    if (trophyEl && typeof getTrophyIllustration === 'function') {
+      trophyEl.innerHTML = getTrophyIllustration(180);
+    }
+
+    // Expose active quest target so explore.js can pass it to /api/detect
+    window.__getQuestTarget = () => this.targetAnimal ? this.targetAnimal.animal_id : null;
+  }
+
+  // ── Name Input Gate ────────────────────────────────────────────────────────
+
+  /**
+   * Called from "MULAI QUEST" button on Instructions screen.
+   * Routes to NameInput screen first.
+   */
+  goToNameInput() {
+    // Pre-fill with stored username
+    const nameInput = document.getElementById('input-quest-username');
+    if (nameInput) {
+      nameInput.value = storage.getUsername() !== 'Petualang Rimba'
+        ? storage.getUsername()
+        : '';
+    }
+    if (window.appInstance) {
+      window.appInstance.switchScreen('screen-quest-name-input');
     }
   }
 
-  renderQuestGrid() {
-    const grid = document.getElementById('quests-grid');
-    if (!grid) return;
+  /**
+   * Called when player confirms name and taps "MULAI PETUALANGAN".
+   */
+  async confirmNameAndStart() {
+    const nameInput = document.getElementById('input-quest-username');
+    const name = nameInput ? nameInput.value.trim() : '';
+    if (!name) {
+      ui.showToast('Masukkan namamu terlebih dahulu!', 'error');
+      return;
+    }
 
-    grid.innerHTML = '';
+    storage.setUsername(name);
+    await this.beginQuestAdventure(name);
+  }
 
-    const filtered = this.quests.filter(q => {
-      if (this.filterCategory === 'all') return true;
-      if (this.filterCategory === 'easy' && q.difficulty.toLowerCase() === 'mudah') return true;
-      if (this.filterCategory === 'medium' && q.difficulty.toLowerCase() === 'sedang') return true;
-      if (this.filterCategory === 'hard' && q.difficulty.toLowerCase() === 'sulit') return true;
-      if (this.filterCategory === 'animal' && q.category === 'animal') return true;
-      if (this.filterCategory === 'everyday' && q.category === 'everyday') return true;
-      if (this.filterCategory === 'multi' && q.category === 'multi') return true;
-      return false;
-    });
+  // ── Quest Start ─────────────────────────────────────────────────────────────
 
-    filtered.forEach(quest => {
-      const isCompleted = storage.isQuestCompleted(quest.id);
-      const card = document.createElement('div');
-      card.className = `quest-card ${isCompleted ? 'completed' : ''}`;
+  async beginQuestAdventure(username) {
+    username = username || storage.getUsername() || 'Petualang Rimba';
+    const playerId = storage.getPlayerId();
 
-      let diffBadge = 'badge-easy';
-      if (quest.difficulty.toLowerCase() === 'sedang') diffBadge = 'badge-medium';
-      if (quest.difficulty.toLowerCase() === 'sulit') diffBadge = 'badge-hard';
+    try {
+      ui.showToast('Memulai Wildlife Quest...', 'info');
+      const res = await api.startQuestAdventure(username, 'explorer_owl', playerId);
 
-      card.innerHTML = `
-        <div class="quest-header">
-          <div class="quest-icon">${quest.icon || '🎯'}</div>
-          <div style="display: flex; gap: 0.4rem; align-items: center;">
-            <span class="badge ${diffBadge}">${quest.difficulty}</span>
-            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: var(--color-amber-400); font-weight: 700;">
-              +${quest.reward_points} Poin
-            </span>
-          </div>
-        </div>
+      this.sessionId    = res.session_id;
+      this.playerId     = res.player_id;
+      this.currentIndex = res.current_animal_index || 0;
+      this.totalAnimals = res.total_animals || 8;
+      this.sessionXP    = 0;
+      this.silhouetteVisible = true;
+      this._timerExpired = false;
+      this._pendingValidation = false;
+      this._postValidationCooldown = false;
 
-        <h3 style="margin-bottom: 0.4rem;">${quest.title}</h3>
-        <p style="font-size: 0.85rem; color: var(--color-text-sub); margin-bottom: 1rem; flex: 1;">
-          ${quest.description}
-        </p>
+      if (this.playerId) storage.setPlayerId(this.playerId);
 
-        <div style="background: var(--color-bg-surface-elevated); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.8rem; margin-bottom: 1rem; border: 1px solid var(--color-border-subtle);">
-          <div style="color: var(--color-amber-400); font-weight: 600; margin-bottom: 2px;">💡 Petunjuk:</div>
-          <div style="color: var(--color-text-sub);">${quest.clue}</div>
-        </div>
+      this.targetAnimal = res.target_animal;
 
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
-          <div style="font-size: 0.75rem; color: var(--color-text-muted);">
-            Target: <code>${quest.target_classes.join(', ')}</code>
-          </div>
-          ${isCompleted 
-            ? `<span class="badge badge-completed">✅ Tuntas</span>`
-            : `<button class="btn btn-primary btn-sm btn-start-quest" data-id="${quest.id}">
-                 Mulai Misi
-               </button>`
-          }
-        </div>
-      `;
+      // Show silhouette+clue view first (not camera)
+      this._showClueView();
 
-      const startBtn = card.querySelector('.btn-start-quest');
-      if (startBtn) {
-        startBtn.addEventListener('click', () => {
-          this.startQuest(quest.id);
+      // Switch to gameplay screen
+      if (window.appInstance) {
+        window.appInstance.switchScreen('screen-quest-gameplay');
+      }
+
+      this.updateQuestHUD();
+
+      // 1. Hook detections callback IMMEDIATELY
+      explore.onQuestDetections = (detections) => this.onDetections(detections);
+
+      // 2. Start 15-minute countdown IMMEDIATELY
+      this._questStartTime = Date.now();
+      this._startTimer();
+
+      // 3. Pre-warm camera in background (will attach and play smoothly on "Cari")
+      try {
+        await explore.startCameraSession('quest', 'quest-camera-feed', 'quest-detection-canvas');
+      } catch (camErr) {
+        console.debug('Background camera pre-warm deferred to Cari view:', camErr);
+      }
+
+    } catch (err) {
+      console.error('Quest start error:', err);
+      ui.showToast('Gagal memulai quest. Periksa koneksi server.', 'error');
+    }
+  }
+
+  // ── View Switching (Clue ↔ Camera) ─────────────────────────────────────────
+
+  _showClueView() {
+    this._cameraView = 'clue';
+    const clueView     = document.getElementById('quest-clue-view');
+    const camViewport  = document.getElementById('quest-camera-viewport');
+    const streakWrap   = document.getElementById('quest-streak-bar-wrap');
+    if (clueView)    clueView.style.display = 'flex';
+    if (camViewport) camViewport.style.display = 'none';
+    if (streakWrap)  streakWrap.style.display = 'none';
+    this._resetStreak();
+  }
+
+  _showCameraView() {
+    this._cameraView = 'camera';
+    const clueView     = document.getElementById('quest-clue-view');
+    const camViewport  = document.getElementById('quest-camera-viewport');
+    const streakWrap   = document.getElementById('quest-streak-bar-wrap');
+    if (clueView)    clueView.style.display = 'none';
+    if (camViewport) camViewport.style.display = 'flex';
+    if (streakWrap)  streakWrap.style.display = 'block';
+
+    // Ensure detection callback is wired
+    explore.onQuestDetections = (detections) => this.onDetections(detections);
+
+    // Ensure video stream is running and playing
+    const videoEl = document.getElementById('quest-camera-feed');
+    if (videoEl) {
+      if (!explore.isRunning) {
+        explore.startCameraSession('quest', 'quest-camera-feed', 'quest-detection-canvas').catch(err => {
+          console.warn('Re-activating camera session for quest failed:', err);
         });
+      } else if (videoEl.paused) {
+        videoEl.play().catch(err => console.debug('Video play error on view switch:', err));
       }
+    }
 
-      grid.appendChild(card);
+    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+  }
+
+  // ── HUD Updates ─────────────────────────────────────────────────────────────
+
+  updateQuestHUD() {
+    const found = Math.min(this.currentIndex || 0, this.totalAnimals || 0);
+    const tot = this.totalAnimals || 0;
+    const displayNum = Math.min(found + 1, tot || 1);
+
+    const badgeText = `Satwa ${String(displayNum).padStart(2, '0')} / ${String(tot).padStart(2, '0')}`;
+    const pct = tot > 0 ? Math.max(12, Math.min(100, Math.round((displayNum / tot) * 100))) : 100;
+
+    const clueFill = document.getElementById('quest-progress-fill');
+    const clueText = document.getElementById('quest-progress-text');
+    if (clueFill) clueFill.style.width = `${pct}%`;
+    if (clueText) {
+      clueText.textContent = badgeText;
+    } else {
+      const progressBadge = document.getElementById('quest-progress-badge');
+      if (progressBadge) progressBadge.textContent = badgeText;
+    }
+
+    const camFill = document.getElementById('quest-cam-progress-fill');
+    const camText = document.getElementById('quest-cam-progress-text');
+    if (camFill) camFill.style.width = `${pct}%`;
+    if (camText) {
+      camText.textContent = badgeText;
+    } else {
+      const camTargetBadge = document.getElementById('quest-cam-target-badge');
+      if (camTargetBadge) camTargetBadge.textContent = badgeText;
+    }
+
+    this.renderSilhouette();
+    this.renderClue();
+  }
+
+  renderSilhouette() {
+    const container = document.getElementById('quest-silhouette-container');
+    if (!container || !this.targetAnimal) return;
+
+    this.silhouetteVisible = true;
+    container.style.visibility = 'visible';
+    const toggleBtn = document.getElementById('btn-toggle-silhouette');
+    if (toggleBtn) toggleBtn.textContent = 'Siluet';
+
+    const illustrationId = this.targetAnimal.illustration_id || this.targetAnimal.animal_id;
+    if (typeof getAnimalSilhouette === 'function') {
+      container.innerHTML = getAnimalSilhouette(illustrationId, 180);
+    } else {
+      container.innerHTML = `<div style="width:160px;height:160px;background:#222;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:3rem;">🐾</div>`;
+    }
+  }
+
+  renderClue() {
+    const clueText = document.getElementById('quest-clue-text');
+    if (!clueText || !this.targetAnimal) return;
+
+    const raw = (this.targetAnimal.clue || 'Amati bentuk siluet dan temukan satwa ini dengan kamera!').trim();
+    const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if (lines.length > 1) {
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const items = lines.map(line => `<li>${esc(line.replace(/^\d+\.\s*/, ''))}</li>`).join('');
+      clueText.innerHTML = `<ol class="clue-list-figma">${items}</ol>`;
+    } else {
+      clueText.textContent = raw;
+    }
+  }
+
+  toggleSilhouette() {
+    this.silhouetteVisible = !this.silhouetteVisible;
+
+    const silhouetteSection = document.getElementById('quest-silhouette-container');
+    const toggleBtn         = document.getElementById('btn-toggle-silhouette');
+
+    if (this.silhouetteVisible) {
+      if (silhouetteSection) silhouetteSection.style.visibility = 'visible';
+      if (toggleBtn) toggleBtn.textContent = 'Siluet';
+    } else {
+      if (silhouetteSection) silhouetteSection.style.visibility = 'hidden';
+      if (toggleBtn) toggleBtn.textContent = 'Tampilkan Siluet';
+    }
+  }
+
+  // ── 15-Minute Countdown Timer ───────────────────────────────────────────────
+
+  _startTimer() {
+    this._stopTimer();
+    this._timerInterval = setInterval(() => this._tickTimer(), 1000);
+    this._tickTimer(); // immediate first tick
+  }
+
+  _stopTimer() {
+    if (this._timerInterval) {
+      clearInterval(this._timerInterval);
+      this._timerInterval = null;
+    }
+  }
+
+  _tickTimer() {
+    if (!this._questStartTime) return;
+    const elapsed   = Date.now() - this._questStartTime;
+    const remaining = Math.max(0, QUEST_TIME_LIMIT_MS - elapsed);
+    const mins      = Math.floor(remaining / 60000);
+    const secs      = Math.floor((remaining % 60000) / 1000);
+
+    const timeFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    document.querySelectorAll('.quest-timer-val').forEach(el => {
+      el.textContent = timeFormatted;
     });
-  }
-
-  startQuest(questId) {
-    const quest = this.quests.find(q => q.id === questId);
-    if (!quest) return;
-
-    this.activeQuest = quest;
-    this.matchedTargets.clear();
-    this.isCompleted = false;
-
-    // Switch view to explore
-    const navExplore = document.querySelector('[data-view="explore-view"]');
-    if (navExplore) navExplore.click();
-
-    // Show HUD
-    this.updateHUD();
-    if (this.hudEl) this.hudEl.style.display = 'flex';
-
-    // Auto-start camera if idle
-    const exploreCtrl = window.exploreController;
-    if (exploreCtrl && !exploreCtrl.isRunning) {
-      exploreCtrl.startCameraSession();
+    const timerPill = document.getElementById('quest-timer-pill');
+    if (timerPill) {
+      timerPill.textContent = timeFormatted;
     }
 
-    ui.showToast(`Misi Aktif: ${quest.title}`, 'info');
-  }
-
-  cancelActiveQuest() {
-    this.activeQuest = null;
-    this.matchedTargets.clear();
-    this.isCompleted = false;
-    if (this.hudEl) this.hudEl.style.display = 'none';
-  }
-
-  updateHUD() {
-    if (!this.activeQuest || !this.hudEl) return;
-
-    if (this.hudTitleEl) this.hudTitleEl.textContent = this.activeQuest.title;
-    if (this.hudClueEl) this.hudClueEl.textContent = this.activeQuest.clue;
-
-    const total = this.activeQuest.target_classes.length;
-    const found = this.matchedTargets.size;
-
-    if (this.hudProgressEl) {
-      this.hudProgressEl.textContent = `Target: ${found}/${total} (${Array.from(this.matchedTargets).join(', ') || 'Belum ada'})`;
-    }
-
-    if (this.hudStatusEl) {
-      if (this.isCompleted) {
-        this.hudStatusEl.textContent = '🎉 Misi Berhasil Divalidasi!';
-        this.hudStatusEl.style.color = 'var(--color-emerald-400)';
-      } else {
-        this.hudStatusEl.textContent = '🔍 Arahkan kamera ke target...';
-        this.hudStatusEl.style.color = 'var(--color-amber-400)';
-      }
+    if (remaining <= 0 && !this._timerExpired) {
+      this._timerExpired = true;
+      this._stopTimer();
+      this._handleTimerExpired();
     }
   }
 
-  async onDetections(detections) {
-    if (!this.activeQuest || this.isCompleted) return;
+  _handleTimerExpired() {
+    explore.stopCameraSession();
+    this._resetStreak();
+    ui.showToast('Waktu Quest habis! Coba lagi dengan lebih cepat.', 'error', 4000);
+    setTimeout(() => {
+      if (window.appInstance) window.appInstance.switchScreen('screen-home');
+    }, 2500);
+  }
 
-    const detectedNames = detections.map(d => d.class_name.toLowerCase().trim());
-    const confidences = {};
+  // ── 5-Second Streak Detection ───────────────────────────────────────────────
+
+  onDetections(detections) {
+    // Only process if in camera view and quest is active
+    if (this._cameraView !== 'camera') return;
+    if (!this.sessionId || !this.targetAnimal) return;
+    if (this._pendingValidation || this._postValidationCooldown) return;
+    if (this._timerExpired) return;
+
+    const detectedClasses = detections.map(d => d.class_name.toLowerCase().trim());
+    // Confidence per class (max jika spesies sama muncul beberapa bbox) —
+    // dikirim ke backend untuk validasi fail-closed anti false positive.
+    const confidencesByClass = {};
     detections.forEach(d => {
-      confidences[d.class_name.toLowerCase().trim()] = d.confidence;
+      const cls = String(d.class_name).toLowerCase().trim();
+      const conf = Number(d.confidence) || 0;
+      confidencesByClass[cls] = Math.max(confidencesByClass[cls] || 0, conf);
     });
 
-    // Check with backend API
-    try {
-      const checkRes = await api.checkQuest(this.activeQuest.id, detectedNames, confidences);
+    const hasMatch = detectedClasses.some(cls =>
+      this._quickMatchTarget(cls, this.targetAnimal.animal_id)
+    );
 
-      if (checkRes.matched) {
-        checkRes.matched_targets.forEach(t => this.matchedTargets.add(t));
-        this.updateHUD();
+    if (hasMatch) {
+      const now = Date.now();
+      if (!this._streakActive) {
+        this._streakStart     = now;
+        this._streakActive    = true;
+        this._matchFrameCount = 0;
+        this._startStreakUiLoop();
+      }
+      this._lastMatchAt = now;
+      this._matchFrameCount += 1;
+      this._lastDetectedClasses = detectedClasses;
+      this._lastConfidences = confidencesByClass;
+      // Bar/banner is updated smoothly by the rAF loop (see _streakTick)
+    } else if (!this._streakActive) {
+      this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+    }
+    // If streak is active but this frame has no match: do nothing here —
+    // the rAF loop resets the streak once matches go stale (freshness window).
+  }
+
+  // ── Smooth streak UI (decoupled from slow API roundtrips) ──────────────────
+  // Backend detections arrive every ~1-3s on CPU, but the countdown bar/text
+  // must animate at display refresh rate. rAF interpolates between detections
+  // and only checks freshness, so the countdown counts smoothly 3.5→0.
+
+  _startStreakUiLoop() {
+    if (this._streakRafId != null) return;
+    const tick = () => {
+      this._streakRafId = null;
+      if (!this._streakActive) return;
+      if (this._cameraView !== 'camera') return;
+
+      const now = Date.now();
+
+      // Stale match → reset
+      if (this._lastMatchAt == null || (now - this._lastMatchAt) > STREAK_FRESHNESS_MS) {
+        this._resetStreak();
+        this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+        return;
       }
 
-      if (checkRes.completed && !this.isCompleted) {
-        this.isCompleted = true;
-        await this.handleQuestCompletion();
+      const streakElapsed = now - this._streakStart;
+      const streakPct     = Math.min(100, (streakElapsed / STREAK_REQUIRED_MS) * 100);
+      this._updateStreakBar(streakPct);
+      const remainingSecs = Math.max(0, (STREAK_REQUIRED_MS - streakElapsed) / 1000).toFixed(1);
+      this.updateFeedbackBanner(null, `📸 Tahan kamera! ${remainingSecs}s...`);
+
+      if (streakElapsed >= STREAK_REQUIRED_MS && this._matchFrameCount >= STREAK_MIN_FRAMES) {
+        this._pendingValidation = true;
+        this._streakActive = false;
+        this._updateStreakBar(100);
+        this.validateTarget(this._lastDetectedClasses, this._lastConfidences || {});
+        return;
+      }
+
+      this._streakRafId = requestAnimationFrame(tick);
+    };
+    this._streakRafId = requestAnimationFrame(tick);
+  }
+
+  _stopStreakUiLoop() {
+    if (this._streakRafId != null) {
+      cancelAnimationFrame(this._streakRafId);
+      this._streakRafId = null;
+    }
+  }
+
+  /**
+   * Quick local match check (mirrors backend logic) to avoid unnecessary calls.
+   * Only used for streak accumulation — final validation is always via backend.
+   */
+  _quickMatchTarget(cls, animalId) {
+    // Map of animal_id -> detection_classes (must match quest_animals.json).
+    // Kelas generik (bird/cat/lizard/cow dll.) dihapus agar objek domestik
+    // seperti handuk/bantal tidak bisa memicu quest.
+    const detectionMap = {
+      deer:        ['deer', 'rusa'],
+      spotted_deer:['spotted_deer', 'spotted deer', 'chital', 'axis deer'],
+      peacock:     ['green peacock', 'white peacock', 'peacock', 'merak'],
+      iguana:      ['iguana', 'green iguana'],
+      goose:       ['goose', 'swan', 'angsa', 'angsa putih'],
+      duck:        ['duck', 'mallard', 'bebek'],
+      pigeon:      ['pigeon', 'dove', 'merpati', 'burung dara'],
+      chicken:     ['chicken', 'rooster', 'hen', 'ayam', 'ayam jago', 'ayam betina'],
+    };
+    const allowed = detectionMap[animalId] || [];
+    return cls === animalId || allowed.includes(cls);
+  }
+
+  _resetStreak() {
+    this._streakStart     = null;
+    this._streakActive    = false;
+    this._lastMatchAt     = null;
+    this._matchFrameCount = 0;
+    this._lastConfidences = {};
+    this._stopStreakUiLoop();
+    this._updateStreakBar(0);
+  }
+
+  _updateStreakBar(pct) {
+    const bar = document.getElementById('quest-streak-bar');
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
+  // ── Validation (Backend) ─────────────────────────────────────────────────────
+
+  async validateTarget(detectedClasses, confidences = {}) {
+    if (!this.sessionId || !this.targetAnimal) {
+      this._pendingValidation = false;
+      return;
+    }
+
+    try {
+      const res = await api.validateQuestTarget(
+        this.sessionId,
+        this.playerId,
+        this.targetAnimal.animal_id,
+        detectedClasses,
+        confidences
+      );
+
+      if (res.validated) {
+        if (typeof res.completed_count === 'number') {
+          this.currentIndex = res.completed_count;
+        } else if (typeof res.next_animal_index === 'number') {
+          this.currentIndex = res.next_animal_index;
+        }
+        this._nextTargetAnimal = res.next_target_animal || null;
+        this._showValidationOverlay(true, res);
+      } else {
+        this._nextTargetAnimal = null;
+        this._showValidationOverlay(false, res);
       }
     } catch (err) {
-      console.warn('Quest check API error:', err);
+      console.warn('Validation error:', err);
+      this._pendingValidation = false;
+      this.updateFeedbackBanner(false, 'Gagal memvalidasi. Coba lagi.');
     }
   }
 
-  async handleQuestCompletion() {
-    const quest = this.activeQuest;
-    if (!quest) return;
+  // ── Validation Overlay ───────────────────────────────────────────────────────
 
-    // Generate unique completion token
-    const token = `token_${quest.id}_${Date.now()}`;
+  _showValidationOverlay(success, res) {
+    const overlay   = document.getElementById('quest-validation-overlay');
+    const circle    = document.getElementById('quest-val-circle');
+    const img       = document.getElementById('quest-val-img');
+    const title     = document.getElementById('quest-validation-title');
+    const actionBtn = document.getElementById('btn-validation-action');
 
-    // Play fanfare
-    ui.playQuestSuccessFanfare();
+    if (!overlay) {
+      this._pendingValidation = false;
+      return;
+    }
+
+    if (success) {
+      if (circle) circle.className = 'wl-validation-icon-circle success';
+      if (img) img.src = 'assets/icons/icon-check.svg';
+      if (title) {
+        title.className = 'wl-validation-title success';
+        title.textContent = 'Satwa Sesuai';
+      }
+      if (actionBtn) {
+        actionBtn.className = 'btn modal-btn-action modal-btn-success';
+        actionBtn.textContent = 'Buka Card';
+        actionBtn.onclick = () => {
+          this._closeValidationOverlay();
+          this._onValidationSuccess(res);
+        };
+      }
+    } else {
+      if (circle) circle.className = 'wl-validation-icon-circle danger';
+      if (img) img.src = 'assets/icons/icon-cross.svg';
+      if (title) {
+        title.className = 'wl-validation-title danger';
+        title.textContent = 'Satwa Tidak Sesuai';
+      }
+      if (actionBtn) {
+        actionBtn.className = 'btn modal-btn-action modal-btn-danger';
+        actionBtn.textContent = 'Coba Lagi';
+        actionBtn.onclick = () => {
+          this._closeValidationOverlay();
+          this._onValidationFail();
+        };
+      }
+    }
+
+    overlay.style.display = 'flex';
+  }
+
+  _closeValidationOverlay() {
+    const overlay = document.getElementById('quest-validation-overlay');
+    if (overlay) overlay.style.display = 'none';
+    // Reset title color
+    const title = document.getElementById('quest-validation-title');
+    if (title) title.style.color = '';
+  }
+
+  _onValidationSuccess(res) {
+    this._postValidationCooldown = true;
+
+    if (res.is_quest_complete) {
+      this._nextTargetAnimal = null;
+      this.handleQuestComplete();
+    } else {
+      const nextTarget = res.next_target_animal || this._nextTargetAnimal || null;
+      this.targetAnimal = nextTarget;
+      this._nextTargetAnimal = null;
+
+      if (res.discovery_card && window.appInstance) {
+        window.appInstance.openDiscoveryModal(res.discovery_card, 'quest');
+      }
+      this.updateQuestHUD();
+    }
+  }
+
+  _onValidationFail() {
+    this._pendingValidation  = false;
+    this._postValidationCooldown = false;
+    this._resetStreak();
+    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+  }
+
+  // ── Feedback Banner ──────────────────────────────────────────────────────────
+
+  updateFeedbackBanner(success, message) {
+    const banner = document.getElementById('quest-feedback-banner') ||
+                   document.getElementById('quest-feedback-card') ||
+                   document.querySelector('.camera-bottom-hint-card');
+    const iconEl = document.getElementById('quest-feedback-icon');
+    const textEl = document.getElementById('quest-feedback-text');
+
+    if (textEl && message != null) {
+      textEl.textContent = message;
+    }
+
+    if (banner) {
+      if (success === true) {
+        banner.classList.add('feedback-success');
+      } else {
+        banner.classList.remove('feedback-success');
+      }
+    }
+    if (iconEl) {
+      if (success === true) iconEl.textContent = '✅';
+      else if (success === false) iconEl.textContent = '📸';
+      else iconEl.textContent = '🔍';
+    }
+  }
+
+  // ── Called by app.js when "LANJUTKAN" on discovery modal ────────────────────
+
+  onDiscoveryContinue() {
+    if (window.appInstance) window.appInstance.closeDiscoveryModal();
+    this._pendingValidation  = false;
+    this._postValidationCooldown = false;
+    this._resetStreak();
+    this._showClueView();
+    this.updateQuestHUD();
+  }
+
+  // Lewati sementara: ganti ke hewan lain yang belum ditemukan (bisa kembali lagi nanti)
+  async skipCurrentAnimal() {
+    if (!this.sessionId || !this.playerId) return;
+    if (this._pendingValidation || this._postValidationCooldown || this._timerExpired) return;
+    try {
+      const res = await api.changeQuestTarget(this.sessionId, this.playerId);
+      if (res && res.target_animal) {
+        this.targetAnimal = res.target_animal;
+        this._resetStreak();
+        this._showClueView();
+        this.updateQuestHUD();
+        ui.showToast(res.message || `Target diganti ke ${res.target_animal.common_name}.`, 'info');
+      } else {
+        ui.showToast('Tidak ada hewan lain yang bisa diganti saat ini.', 'info');
+      }
+    } catch (err) {
+      console.error('Skip/change target error:', err);
+      ui.showToast(err.message || 'Gagal mengganti target. Coba lagi.', 'error');
+    }
+  }
+
+  // ── Quest Completion ─────────────────────────────────────────────────────────
+
+  async handleQuestComplete() {
+    this._stopTimer();
+    explore.stopCameraSession();
 
     try {
-      // Complete quest via backend API
-      const compRes = await api.completeQuest(quest.id, token);
+      const result = await api.completeQuestAdventure(this.sessionId, this.playerId);
+      storage.recordDailyActivity?.('quest');
+      this.populateCompletionScreen(result);
 
-      // Persist in local storage
-      const newlyCompleted = storage.markQuestCompleted(quest.id, token);
-      if (newlyCompleted && compRes.points_awarded > 0) {
-        storage.addPoints(compRes.points_awarded);
+      if (window.appInstance) {
+        window.appInstance.switchScreen('screen-quest-completion');
       }
 
-      // Update UI Header Points
-      const pointsPill = document.getElementById('user-points-display');
-      if (pointsPill) pointsPill.textContent = `${storage.getPoints()} Poin`;
-
-      // Check achievements
-      this.evaluateAchievements();
-
-      // Refresh quest grid cards
-      this.renderQuestGrid();
-
-      // Show Completion Celebration Modal
-      this.showCompletionModal(quest, compRes.points_awarded);
+      ui.triggerConfetti(4000);
+      ui.playQuestSuccessFanfare();
     } catch (err) {
-      console.error('Quest completion failed:', err);
-      ui.showToast('Gagal memverifikasi penyelesaian misi di server.', 'error');
+      console.error('Quest complete error:', err);
+      this.populateCompletionScreen({ completion_time_seconds: 0, formatted_time: '-- menit' });
+      if (window.appInstance) {
+        window.appInstance.switchScreen('screen-quest-completion');
+      }
     }
   }
 
-  evaluateAchievements() {
-    const completedCount = Object.keys(storage.data.completedQuests).length;
-    const totalDetections = storage.data.sessions.reduce((a, s) => a + (s.total_detections || 0), 0);
-    const discoveredClassesCount = Object.keys(storage.data.discoveredClasses).length;
+  populateCompletionScreen(result) {
+    const timeEl  = document.getElementById('completion-total-time');
+    const countEl = document.getElementById('completion-found-count');
 
-    if (totalDetections >= 1 && storage.unlockAchievement('first_discovery')) {
-      ui.showToast('🏆 Prestasi Terbuka: Penjelajah Pemula (+25 Poin)', 'success');
-      storage.addPoints(25);
+    if (timeEl) {
+      timeEl.textContent = result.formatted_time || this._formatDuration(result.completion_time_seconds);
     }
-
-    if (completedCount >= 1 && storage.unlockAchievement('first_quest')) {
-      ui.showToast('🏆 Prestasi Terbuka: Misi Pertama Tuntas (+50 Poin)', 'success');
-      storage.addPoints(50);
-    }
-
-    if (completedCount >= 5 && storage.unlockAchievement('quest_master_5')) {
-      ui.showToast('🏆 Prestasi Terbuka: Penakluk Ekspedisi (+100 Poin)', 'success');
-      storage.addPoints(100);
-    }
-
-    if (discoveredClassesCount >= 3 && storage.unlockAchievement('category_explorer_3')) {
-      ui.showToast('🏆 Prestasi Terbuka: Pengamat Multidimensi (+75 Poin)', 'success');
-      storage.addPoints(75);
+    if (countEl) {
+      const n = this.totalAnimals || 8;
+      countEl.textContent = `${n}/${n}`;
     }
   }
 
-  showCompletionModal(quest, pointsAwarded) {
-    const modal = document.getElementById('quest-completion-modal');
-    const body = document.getElementById('completion-modal-body');
-    if (!modal || !body) return;
+  _formatDuration(seconds) {
+    if (!seconds) return '-- detik';
+    const s = Math.round(seconds);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m > 0) return `${m.toString().padStart(2, '0')} menit ${r.toString().padStart(2, '0')} detik`;
+    return `${r} detik`;
+  }
 
-    body.innerHTML = `
-      <div style="text-align: center; margin-bottom: 1.5rem;">
-        <div style="font-size: 3.5rem; animation: bounce 1s infinite;">🎉</div>
-        <h2 style="color: #ffffff; margin-top: 0.5rem;">Misi Berhasil Dituntaskan!</h2>
-        <p style="color: var(--color-emerald-400); font-weight: 600; font-size: 1.1rem; margin-top: 4px;">
-          ${quest.title}
-        </p>
-      </div>
+  // ── Exit Handling ────────────────────────────────────────────────────────────
 
-      <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; margin-bottom: 1.5rem;">
-        <div style="font-size: 0.9rem; color: var(--color-text-sub);">Hadiah Ekspedisi Diperoleh:</div>
-        <div style="font-size: 2.2rem; font-weight: 800; color: var(--color-amber-400);">
-          +${pointsAwarded} Poin Eksplorasi
-        </div>
-      </div>
+  confirmExit() {
+    if (window.appInstance) window.appInstance.openConfirmExitModal();
+  }
 
-      <div style="background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem;">
-        <div style="font-weight: 600; margin-bottom: 0.35rem; color: var(--color-emerald-400);">Target Tervalidasi:</div>
-        <p style="font-size: 0.9rem; color: var(--color-text-sub); line-height: 1.5;">
-          ${quest.instructions}
-        </p>
-      </div>
-
-      <div style="display: flex; gap: 0.75rem;">
-        <button class="btn btn-secondary" style="flex: 1;" onclick="document.getElementById('quest-completion-modal').classList.remove('open');">
-          Lanjut Jelajah
-        </button>
-        <button class="btn btn-primary" style="flex: 1;" id="btn-next-quest-action">
-          Pilih Misi Lain
-        </button>
-      </div>
-    `;
-
-    const nextBtn = body.querySelector('#btn-next-quest-action');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        ui.closeModal('quest-completion-modal');
-        this.cancelActiveQuest();
-        const questNav = document.querySelector('[data-view="quests-view"]');
-        if (questNav) questNav.click();
-      });
-    }
-
-    ui.openModal('quest-completion-modal');
+  doExitQuest() {
+    this._stopTimer();
+    explore.stopCameraSession();
+    this._resetStreak();
+    this._closeValidationOverlay();
+    this.sessionId    = null;
+    this.targetAnimal = null;
+    this.currentIndex = 0;
+    this._nextTargetAnimal = null;
+    this._timerExpired = false;
+    this._pendingValidation = false;
+    this._postValidationCooldown = false;
+    if (window.appInstance) window.appInstance.switchScreen('screen-home');
   }
 }
 
-export const questController = new QuestController();
+export const questAdventureController = new QuestAdventureController();

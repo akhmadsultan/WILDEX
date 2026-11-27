@@ -4,13 +4,16 @@ from fastapi import FastAPI
 
 from app.model_manager import model_manager
 from app.repositories.content_repository import content_repository
+from app.database import init_db
 
 logger = logging.getLogger("ai_wildlife.lifespan")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Initializing AI Wildlife Explorer services...")
+    logger.info("Initializing WILDEX services...")
+    # Initialize SQLite database
+    init_db()
     # Load content repository
     content_repository.load_data()
     # Initialize YOLO model once at startup
@@ -22,4 +25,4 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    logger.info("Shutting down AI Wildlife Explorer services...")
+    logger.info("Shutting down WILDEX services...")

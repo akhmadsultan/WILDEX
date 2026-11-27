@@ -11,7 +11,9 @@ router = APIRouter(tags=["Detection"])
 @router.post("/detect", response_model=DetectionResponse, summary="Run real-time object detection on uploaded frame/image")
 async def detect_objects(
     file: UploadFile = File(..., description="JPEG, PNG, or WebP image frame from camera or file"),
-    conf: Optional[float] = Query(None, description="Optional override for confidence threshold (0.05 - 0.95)")
+    conf: Optional[float] = Query(None, description="Optional override for confidence threshold (0.05 - 0.95)"),
+    mode: Optional[str] = Query("explore", description="Gameplay mode: 'explore' or 'quest'"),
+    target: Optional[str] = Query(None, description="Quest target animal_id (to narrow YOLO-World prompts & relabel)")
 ):
     # Validate content type if supplied
     if file.content_type and not (
@@ -23,4 +25,10 @@ async def detect_objects(
     if not image_bytes:
         raise InvalidImageException("Uploaded file is empty.")
 
-    return await detection_service.detect_from_bytes(image_bytes, confidence_threshold=conf)
+    prefer_world = (mode == "quest" or mode == "world")
+    return await detection_service.detect_from_bytes(
+        image_bytes,
+        confidence_threshold=conf,
+        prefer_world=prefer_world,
+        target=target if prefer_world else None
+    )

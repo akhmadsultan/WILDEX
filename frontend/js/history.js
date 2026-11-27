@@ -100,7 +100,7 @@ class HistoryController {
     }
 
     const exportData = {
-      app: 'AI Wildlife Explorer',
+      app: 'WILDEX',
       exported_at: new Date().toISOString(),
       total_sessions: sessions.length,
       sessions: sessions
@@ -110,7 +110,7 @@ class HistoryController {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ai-wildlife-explorer-sessions-${Date.now()}.json`;
+    a.download = `wildex-sessions-${Date.now()}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

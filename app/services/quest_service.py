@@ -41,15 +41,15 @@ class QuestService:
 
         for target in quest.target_classes:
             canonical_target = target.lower().strip()
-            # If confidences provided, check threshold
             if canonical_target in detected_set:
-                if confidences and canonical_target in confidences:
-                    if confidences[canonical_target] >= quest.min_confidence:
-                        matched_targets.append(canonical_target)
-                    else:
-                        remaining_targets.append(canonical_target)
-                else:
+                if not confidences or canonical_target not in confidences:
+                    # Fail-closed: tanpa data confidence, deteksi ditolak agar
+                    # quest tidak bisa berhasil tanpa bukti kualitas deteksi.
+                    remaining_targets.append(canonical_target)
+                elif confidences[canonical_target] >= quest.min_confidence:
                     matched_targets.append(canonical_target)
+                else:
+                    remaining_targets.append(canonical_target)
             else:
                 remaining_targets.append(canonical_target)
 

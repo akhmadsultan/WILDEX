@@ -190,5 +190,271 @@
     "behavior": "Membentuk kawanan longgar tanpa struktur kepemimpinan permanen (fission-fusion society), sering bertarung leher (necking) antar jantan muda.",
     "references": "Giraffe Conservation Foundation (GCF) & IUCN SSC Giraffe Specialist Group",
     "icon_emoji": "🦒"
+  },
+  "deer": {
+    "class_name": "deer",
+    "class_id": 101,
+    "display_name": "Rusa",
+    "scientific_name": "Rusa timorensis",
+    "category": "animal",
+    "short_description": "Mamalia berkuku genap herbivora lincah yang terkenal dengan ranggah bercabang megah pada jantan.",
+    "habitat": "Hutan tropis, sabana terbuka, dan padang rumput.",
+    "diet": "Rumput segar, daun semak, tunas muda, dan buah hutan.",
+    "iucn_status": "Vulnerable (Rentan)",
+    "educational_facts": [
+      "Rusa memiliki pendengaran sangat tajam dan dapat memutar daun telinganya 180 derajat secara mandiri.",
+      "Tanduk rusa (ranggah) terbuat dari tulang sejati yang tanggal dan tumbuh kembali setiap tahun.",
+      "Mata rusa terletak di samping kepala, memberikan sudut pandang hampir 310 derajat."
+    ],
+    "behavior": "Hewan krepuskular yang waspada dan hidup berkelompok dengan sistem peringatan bahaya vokal.",
+    "references": "IUCN Deer Specialist Group & Ragam Satwa Indonesia",
+    "icon_emoji": "🦌"
+  },
+  "spotted deer": {
+    "class_name": "spotted deer",
+    "class_id": 102,
+    "display_name": "Rusa Tutul",
+    "scientific_name": "Axis axis",
+    "category": "animal",
+    "short_description": "Rusa eksotis anggun berbintik putih permanen di sepanjang bulu cokelat keemasannya.",
+    "habitat": "Padang rumput terbuka, tepi hutan musim, dan taman perlindungan (seperti Istana Bogor).",
+    "diet": "Rumput pendek lembut, herba segar, bunga gugur, dan pucuk daun muda.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Totol putih pada rusa tutul bertahan sepanjang hayatnya dan tidak hilang saat dewasa.",
+      "Pola bintik putih berfungsi memecah siluet tubuh di bawah bayangan dedaunan hutan.",
+      "Rusa tutul sering bersimbiosis dengan kera pohon untuk saling memperingatkan predator."
+    ],
+    "behavior": "Sangat sosial, hidup dalam kawanan besar yang dipimpin oleh betina berpengalaman.",
+    "references": "IUCN Red List & Kebun Raya / Istana Bogor",
+    "icon_emoji": "🦌"
+  },
+  "peacock": {
+    "class_name": "peacock",
+    "class_id": 103,
+    "display_name": "Merak",
+    "scientific_name": "Pavo muticus / Pavo cristatus",
+    "category": "animal",
+    "short_description": "Burung berukuran besar dengan jambul mahkota anggun dan ekor kipas spektakuler berpola mata iridesen.",
+    "habitat": "Hutan musim terbuka, padang sabana jati, dan rimba dataran rendah.",
+    "diet": "Biji-bijian, serangga tanah, pucuk rumput, buah liar, dan reptil kecil.",
+    "iucn_status": "Varies by species (Merak Hijau: Endangered)",
+    "educational_facts": [
+      "Bulu kipas yang mekar sebenarnya bukan ekor sejati, melainkan bulu penutup ekor atas yang sangat memanjang.",
+      "Warna berkilau bulu merak dihasilkan oleh struktur kristal mikro optik nanoskopik, bukan pigmen kimia biasa.",
+      "Merak menghasilkan suara getaran infrasonik berfrekuensi di bawah 20 Hz saat menggetarkan bulunya."
+    ],
+    "behavior": "Merak jantan memamerkan kipas bulu raksasanya dalam ritual tarian perkawinan memikat betina.",
+    "references": "BirdLife International & IUCN Pheasant Specialist Group",
+    "icon_emoji": "🦚"
+  },
+  "green peacock": {
+    "class_name": "green peacock",
+    "class_id": 104,
+    "display_name": "Merak Hijau",
+    "scientific_name": "Pavo muticus",
+    "category": "animal",
+    "short_description": "Spesies merak asli Asia Tenggara dan Jawa berleher sisik hijau zamrud mengilap dan jambul tegak rapat.",
+    "habitat": "Hutan gugur terbuka, padang sabana Taman Nasional Baluran, dan Alas Purwo Jawa Timur.",
+    "diet": "Tunas tanaman, biji rumput, buah hutan, jangkrik, rayap, dan kadal kecil.",
+    "iucn_status": "Endangered (Terancam Punah)",
+    "educational_facts": [
+      "Merak hijau memiliki jambul mahkota tegak runcing yang berbeda dari merak biru India yang berbentuk kipas.",
+      "Populasi merak hijau di Pulau Jawa merupakan subspesies khusus (Pavo muticus muticus) yang dilindungi ketat.",
+      "Burung jantan dan betina sama-sama memiliki bulu leher hijau mengilap yang indah."
+    ],
+    "behavior": "Sangat waspada, terbang dengan kuat ke dahan pohon tinggi untuk tidur di malam hari.",
+    "references": "IUCN Red List & Balai Taman Nasional Baluran",
+    "icon_emoji": "🦚"
+  },
+  "white peacock": {
+    "class_name": "white peacock",
+    "class_id": 105,
+    "display_name": "Merak Putih",
+    "scientific_name": "Pavo cristatus mut. alba",
+    "category": "animal",
+    "short_description": "Variasi merak berwarna putih salju murni yang memukau hasil dari mutasi genetik leucism alami.",
+    "habitat": "Kawasan penangkaran konservasi, taman botani, dan suaka avifauna.",
+    "diet": "Biji-bijian, serangga kecil, sayuran hijau, dan buah-buahan.",
+    "iucn_status": "Domesticated / Color Variant",
+    "educational_facts": [
+      "Merak putih bukan albino, karena matanya tetap memiliki pigmen gelap alami.",
+      "Kondisi leucism menghalangi pigmen melanin tersimpan pada bulu sehingga tampak putih bersih bagai salju.",
+      "Anak merak putih menetas dengan warna kuning lembut sebelum berubah putih seiring usia."
+    ],
+    "behavior": "Mempertahankan seluruh pola perilaku merak normal termasuk ritual melebarkan kipas ekor putih megah.",
+    "references": "World Pheasant Association & Avian Genetics",
+    "icon_emoji": "🦚"
+  },
+  "iguana": {
+    "class_name": "iguana",
+    "class_id": 106,
+    "display_name": "Iguana",
+    "scientific_name": "Iguana iguana",
+    "category": "animal",
+    "short_description": "Reptil herbivora bersisik hijau eksotis dengan duri punggung tegak dan gelambir dagu yang khas.",
+    "habitat": "Kanopi pohon tinggi di sepanjang tepian sungai tropis dan hutan hujan lembap.",
+    "diet": "Herbivora murni: dedaunan hijau, kuncup bunga, dan buah tropis matang.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Iguana memiliki 'mata ketiga' (mata parietal fotosensitif) di puncak kepalanya untuk mendeteksi ancaman dari udara.",
+      "Iguana adalah perenang andal yang menggunakan ekor panjang berototnya sebagai dayung di air.",
+      "Bisa menjatuhkan diri dari kanopi pohon setinggi 15 meter ke permukaan air tanpa mengalami cedera."
+    ],
+    "behavior": "Suka berjemur (basking) di dahan tinggi untuk memanaskan suhu tubuh darah dinginnya sebelum mencerna serat daun.",
+    "references": "IUCN Iguana Specialist Group & Reptile Database",
+    "icon_emoji": "🦎"
+  },
+  "goose": {
+    "class_name": "goose",
+    "class_id": 107,
+    "display_name": "Angsa",
+    "scientific_name": "Cygnus olor / Anser anser",
+    "category": "animal",
+    "short_description": "Unggas air bertubuh besar berleher panjang anggun dengan bulu tahan air dan kaki berselaput lebar.",
+    "habitat": "Danau air tawar, rawa bervegetasi, dan kolam taman terbuka.",
+    "diet": "Tumbuhan air, biji-bijian, akar tanaman rawa, dan pucuk rumput.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Angsa membentuk formasi huruf V saat terbang jarak jauh untuk mengurangi hambatan angin aerodinamis.",
+      "Dikenal sebagai salah satu satwa paling setia yang berpasangan monogami seumur hidup.",
+      "Memiliki sistem pendengaran dan naluri teritorial yang sangat tajam sehingga sering dijadikan penjaga alami."
+    ],
+    "behavior": "Hewan teritorial protektif yang akan mendesis dan mengepakkan sayap lebar jika sarangnya didekati.",
+    "references": "Wildfowl & Wetlands Trust (WWT) & IUCN Red List",
+    "icon_emoji": "🪿"
+  },
+  "duck": {
+    "class_name": "duck",
+    "class_id": 108,
+    "display_name": "Bebek",
+    "scientific_name": "Anas platyrhynchos",
+    "category": "animal",
+    "short_description": "Unggas air berparuh pipih lebar dan kaki berselaput yang pandai menyelam dan mencari makan di air.",
+    "habitat": "Lahan basah, sawah berair, muara sungai, rawa, dan danau dangkal.",
+    "diet": "Omnivora air: biji padi, tanaman air, serangga, cacing, dan moluska kecil.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Bulu bebek bersifat hidrofobik berkat minyak dari kelenjar preen yang disisirkan ke seluruh bulu.",
+      "Kaki bebek tidak memiliki saraf perasa dingin atau pembuluh darah besar sehingga tidak kedinginan di air es.",
+      "Bebek mallard liar merupakan nenek moyang utama dari sebagian besar ras bebek domestik dunia."
+    ],
+    "behavior": "Suka mencari makan secara berkelompok dengan cara menyaring lumpur di dasar air dangkal (dabbling).",
+    "references": "Ducks Unlimited & FAO Waterfowl Production",
+    "icon_emoji": "🦆"
+  },
+  "pigeon": {
+    "class_name": "pigeon",
+    "class_id": 110,
+    "display_name": "Merpati / Burung Dara",
+    "scientific_name": "Columba livia",
+    "category": "animal",
+    "short_description": "Burung pengelana berpostur gempal dengan leher iridesen berkilau dan kemampuan navigasi pulang yang luar biasa.",
+    "habitat": "Kawasan tebing batu alam, alun-alun perkotaan, taman, dan atap gedung.",
+    "diet": "Biji jagung, padi-padian, polong-polongan, dan remah biji nabati.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Merpati memiliki partikel magnetit mikroskopis di hidung dan paruhnya yang bekerja sebagai kompas bumi.",
+      "Merupakan salah satu dari sedikit burung yang lulus 'mirror self-recognition test' membuktikan kesadaran dirinya.",
+      "Induk merpati jantan dan betina sama-sama mampu memproduksi 'susu tembolok' (crop milk) bernutrisi tinggi untuk anaknya."
+    ],
+    "behavior": "Monogami setia, hidup berkelompok damai, dan sering terbang akrobatik bersama kawanan.",
+    "references": "Cornell Lab of Ornithology & International Pigeon Federation",
+    "icon_emoji": "🕊️"
+  },
+  "dove": {
+    "class_name": "dove",
+    "class_id": 111,
+    "display_name": "Burung Dara",
+    "scientific_name": "Columbidae",
+    "category": "animal",
+    "short_description": "Burung berpostur anggun perlambang perdamaian dari keluarga Columbidae yang bersaudara dekat dengan merpati.",
+    "habitat": "Taman kota, perkebunan, semak terbuka, dan pepohonan.",
+    "diet": "Biji rumput liar, butir padi, dan tunas herba.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Burung dara memiliki kemampuan minum dengan cara menghisap air langsung tanpa perlu mendongakkan kepala.",
+      "Sering menjadi simbol kasih sayang dan kesetiaan karena ikatan pasangan yang erat.",
+      "Memiliki penglihatan warna yang luar biasa tajam termasuk spektrum ultraviolet."
+    ],
+    "behavior": "Suka bertengger berpasangan di dahan teduh sambil mengeluarkan dengkuran lembut.",
+    "references": "Columbidae Avian Biology & IUCN",
+    "icon_emoji": "🕊️"
+  },
+  "swan": {
+    "class_name": "swan",
+    "class_id": 112,
+    "display_name": "Angsa Putih (Swan)",
+    "scientific_name": "Cygnus",
+    "category": "animal",
+    "short_description": "Unggas air terbesar dari keluarga Anatidae yang terkenal dengan leher panjang anggun dan bulu putih bersih.",
+    "habitat": "Danau air tawar berair tenang, kolam lanskap besar, dan laguna muara.",
+    "diet": "Tumbuhan air terendam, alga, dan serangga air dangkal.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Angsa swan memiliki lebih dari 25.000 helai bulu di tubuhnya untuk isolasi termal sempurna di air dingin.",
+      "Bisa berenang dengan kecepatan hingga 3,5 km/jam dan terbang hingga kecepatan 95 km/jam.",
+      "Sepasang angsa swan saling menyatukan leher melengkung membentuk siluet hati yang ikonik."
+    ],
+    "behavior": "Sangat protektif terhadap sarang dan anaknya (cygnet), mendesis nyaring jika terganggu.",
+    "references": "Wildfowl & Wetlands Trust (WWT)",
+    "icon_emoji": "🦢"
+  },
+  "wallaby": {
+    "class_name": "wallaby",
+    "class_id": 113,
+    "display_name": "Walabi",
+    "scientific_name": "Notamacropus agilis",
+    "category": "animal",
+    "short_description": "Mamalia marsupial berkantung khas Papua dan Australia yang melompat lincah dengan kaki belakang kokoh.",
+    "habitat": "Kawasan savana berhutan, padang semak kering, dan tepi rimba dataran rendah.",
+    "diet": "Rerumputan kering, dedaunan perdu, pucuk tanaman, dan akar herba.",
+    "iucn_status": "Least Concern (Risiko Rendah)",
+    "educational_facts": [
+      "Walabi menggunakan ekor tebalnya yang berotot sebagai 'kaki ketiga' untuk menjaga keseimbangan saat berdiri.",
+      "Induk walabi merawat anaknya (joey) di dalam kantung perut selama berbulan-bulan hingga mandiri.",
+      "Kaki belakang walabi memiliki tendon elastis yang menyimpan energi mirip pegas untuk melompat hemat energi."
+    ],
+    "behavior": "Aktif di pagi dan sore hari (krepuskular), melompat cepat jika mencium aroma predator.",
+    "references": "IUCN Macropod Specialist Group & Ragam Satwa Papua",
+    "icon_emoji": "🦘"
+  },
+  "fish": {
+    "class_name": "fish",
+    "class_id": 114,
+    "display_name": "Ikan",
+    "scientific_name": "Actinopterygii",
+    "category": "animal",
+    "short_description": "Vertebrata air berdarah dingin yang bernapas dengan insang dan meliuk anggun dengan sirip-siripnya.",
+    "habitat": "Sungai jernih, danau air tawar, rawa, estuaria, dan terumbu karang laut.",
+    "diet": "Plankton, alga air, larva serangga, dan cacing air.",
+    "iucn_status": "Varies by species (Bervariasi)",
+    "educational_facts": [
+      "Ikan memiliki organ gurat sisi (lateral line) di sepanjang tubuhnya untuk mendeteksi getaran dan tekanan arus air.",
+      "Sisik ikan dilapisi lapisan lendir khusus yang mengurangi gesekan hidrodinamis saat berenang.",
+      "Terdapat lebih dari 34.000 spesies ikan di bumi, melampaui jumlah gabungan mamalia, burung, dan reptil."
+    ],
+    "behavior": "Sering berenang dalam formasi kawanan (schooling) rapat untuk membingungkan pemangsa.",
+    "references": "FishBase & World Register of Marine Species",
+    "icon_emoji": "🐟"
+  },
+  "eagle": {
+    "class_name": "eagle",
+    "class_id": 115,
+    "display_name": "Elang",
+    "scientific_name": "Accipitridae",
+    "category": "animal",
+    "short_description": "Burung pemangsa (raptor) perkasa dengan cakar kokoh tajam, paruh melengkung kuat, dan penglihatan teleskopik.",
+    "habitat": "Hutan pegunungan, lereng tebing, hutan kanopi tropis, dan pesisir pulau.",
+    "diet": "Karnivora: mamalia kecil, kadal, ikan, dan burung lainnya.",
+    "iucn_status": "Varies by species (Elang Jawa: Endangered)",
+    "educational_facts": [
+      "Mata elang memiliki kepadatan sel reseptor fotoreseptor hingga 5 kali lipat manusia, mampu melihat mangsa dari jarak 3 km.",
+      "Cakar elang memiliki kekuatan cengkeraman luar biasa yang mampu meremukkan tulang mangsa dalam sekejap.",
+      "Elang memanfaatkan arus udara panas termal (thermal soaring) untuk melayang berjam-jam tanpa mengepakkan sayap."
+    ],
+    "behavior": "Penguasa udara soliter atau berpasangan yang menjaga teritori jelajah luas di atas kanopi hutan.",
+    "references": "Raptor Research Foundation & IUCN",
+    "icon_emoji": "🦅"
   }
 }

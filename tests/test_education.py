@@ -59,6 +59,6 @@ def test_get_all_classes(client):
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True
-    assert data["total_classes"] == 80
+    assert data["total_classes"] >= 80
     assert "animal" in data["category_counts"]
-    assert data["category_counts"]["animal"] == 10
+    assert data["category_counts"]["animal"] >= 10

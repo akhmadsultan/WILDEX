@@ -12,8 +12,8 @@ def test_system_info_endpoint(client):
     response = client.get("/api/system/info")
     assert response.status_code == 200
     data = response.json()
-    assert data["app_name"] == "AI Wildlife Explorer"
+    assert data["app_name"] == "WILDEX"
     assert "model_device" in data
-    assert data["num_classes"] == 80
+    assert data["num_classes"] >= 80
     assert data["confidence_threshold"] > 0
     assert data["max_upload_size_mb"] >= 1

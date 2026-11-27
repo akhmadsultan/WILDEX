@@ -22,13 +22,22 @@ wheels/
 
 # Virtual Environment
 .venv/
+.venv-gpu/
 env/
 venv/
 ENV/
 
+# Binaries & Local Tunnel
+*.exe
+
 # Environment Variables
 .env
 .env.local
+
+# Database runtime (auto-created by init_db on startup)
+app/data/*.db
+app/data/*.db-wal
+app/data/*.db-shm
 
 # Testing & Coverage
 .pytest_cache/
@@ -43,6 +52,17 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# Ultralytics & Runs
+# Ultralytics, Runs & Logs
 runs/
+logs/
 *.log
+
+# Unused old UI mockups
+ui/
+
+# Datasets & large/backup weights (keep only active runtime models)
+datasets/
+weights/*
+*.pt
+!yolo11n.pt
+!weights/wildlife_quest_best.pt

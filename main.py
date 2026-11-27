@@ -14,6 +14,10 @@ from app.api.education import router as education_router
 from app.api.quests import router as quests_router
 from app.api.sessions import router as sessions_router
 from app.api.analytics import router as analytics_router
+from app.api.quest_adventure import router as quest_adventure_router
+from app.api.leaderboard import router as leaderboard_router
+from app.api.players import router as players_router
+from app.api.narration import router as narration_router
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -39,6 +43,10 @@ app.include_router(education_router, prefix="/api")
 app.include_router(quests_router, prefix="/api")
 app.include_router(sessions_router, prefix="/api")
 app.include_router(analytics_router, prefix="/api")
+app.include_router(quest_adventure_router, prefix="/api")
+app.include_router(leaderboard_router, prefix="/api")
+app.include_router(players_router, prefix="/api")
+app.include_router(narration_router, prefix="/api")
 
 # Mount Frontend static files
 frontend_dir = settings.frontend_dir

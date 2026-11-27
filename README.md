@@ -1,6 +1,6 @@
-# AI Wildlife Explorer 🌿🤖
+# WILDEX 🌿🤖
 
-**AI Wildlife Explorer** adalah platform eksplorasi satwa liar dan objek berbasis computer vision real-time yang memadukan model kecerdasan buatan terdepan **Ultralytics YOLO11n**, akses kamera peramban (webcam), ensiklopedia keanekaragaman hayati ilmiah, serta gamifikasi ekspedisi quest interaktif.
+**WILDEX** adalah platform eksplorasi satwa liar dan objek berbasis computer vision real-time yang memadukan model kecerdasan buatan terdepan **Ultralytics YOLO11n**, akses kamera peramban (webcam), ensiklopedia keanekaragaman hayati ilmiah, serta gamifikasi ekspedisi quest interaktif.
 
 Platform ini tidak hanya mengenali fauna (hewan), tetapi juga mampu mendeteksi 80 kelas objek COCO di lingkungan sekitar, membedakan kategori satwa vs objek umum, serta memberikan kartu edukasi ilmiah terverifikasi.
 
@@ -134,24 +134,29 @@ AI-Wildlife-Explorer/
 
 ### 1. Prasyarat Lingkungan
 - **Sistem Operasi:** Windows 10/11
-- **Python:** 3.10+ (Sudah terpasang di `.venv`)
-- **Model Weights:** Berkas `yolo11n.pt` telah tersedia langsung di root proyek.
+- **Python:** 3.10+ (CPU `.venv` untuk testing/dev, atau `.venv-gpu` dengan PyTorch CUDA untuk inferensi GPU)
+- **Model Weights:** `yolo11n.pt` (5,6 MB, Mode Explore) dan `weights/wildlife_quest_best.pt` (5,5 MB, 8 satwa Mode Quest) sudah tersedia di repo.
+- **Database:** SQLite (`app/data/wildlife_explorer.db`), dibuat otomatis oleh `init_db()` saat server pertama kali menyala.
 
-### 2. Mengaktifkan Virtual Environment
-Buka PowerShell di direktori `D:\projek\AI-Wildlife-Explorer`:
+### 2. Menjalankan Mode GPU Laptop + Cloudflare Tunnel *(Rekomendasi Demo)*
+Jalankan skrip PowerShell berikut untuk menyalakan backend GPU (`DEVICE=cuda` di port `8000`) beserta URL HTTPS publik `trycloudflare.com` agar langsung bisa dibuka dari kamera HP:
 
 ```powershell
-& .venv\Scripts\Activate.ps1
+.\scripts\start-wildlife.ps1
 ```
 
-### 3. Menjalankan Backend & Frontend Server
-Jalankan perintah Uvicorn berikut untuk memulai peladen lokal:
+Perintah pendukung lainnya:
+- Cek status server, URL tunnel terakhir, & GPU: `.\scripts\status-wildlife.ps1`
+- Hentikan server & tunnel: `.\scripts\stop-wildlife.ps1`
 
+*(Jika `cloudflared.exe` belum ada di root proyek atau PATH, pasang via `winget install Cloudflare.cloudflared`.)*
+
+### 3. Menjalankan Manual di Lokal (Laptop)
 ```powershell
 & .venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Setelah server aktif, buka peramban di komputer kamu:
+Setelah server aktif, buka di peramban laptop:
 👉 **URL Aplikasi:** [http://localhost:8000](http://localhost:8000) atau [http://127.0.0.1:8000](http://127.0.0.1:8000)  
 👉 **Dokumentasi Interaktif OpenAPI (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
 
@@ -190,31 +195,7 @@ Suite pengujian unit dan integrasi dibangun menggunakan `pytest` dan `fastapi.te
 ```
 
 ### Hasil Pengujian Terverifikasi:
-```text
-============================= test session starts =============================
-tests/test_detection.py::test_detect_valid_image PASSED                  [  4%]
-tests/test_detection.py::test_detect_empty_file PASSED                   [  9%]
-tests/test_detection.py::test_detect_invalid_image_data PASSED           [ 14%]
-tests/test_education.py::test_get_animals_encyclopedia PASSED            [ 19%]
-tests/test_education.py::test_get_objects_list PASSED                    [ 23%]
-tests/test_education.py::test_get_animal_education_card PASSED           [ 28%]
-tests/test_education.py::test_get_object_education_card PASSED           [ 33%]
-tests/test_education.py::test_get_fallback_education_card PASSED         [ 38%]
-tests/test_education.py::test_get_all_classes PASSED                     [ 42%]
-tests/test_health.py::test_health_endpoint PASSED                        [ 47%]
-tests/test_health.py::test_system_info_endpoint PASSED                   [ 52%]
-tests/test_quests.py::test_get_quests PASSED                             [ 57%]
-tests/test_quests.py::test_quest_check_single_target_success PASSED      [ 61%]
-tests/test_quests.py::test_quest_check_mismatch_failure PASSED           [ 66%]
-tests/test_quests.py::test_quest_check_multi_target PASSED               [ 71%]
-tests/test_quests.py::test_quest_completion_idempotency PASSED           [ 76%]
-tests/test_quests.py::test_quest_not_found PASSED                        [ 80%]
-tests/test_schemas.py::test_bounding_box_schema PASSED                   [ 85%]
-tests/test_schemas.py::test_detection_item_schema PASSED                 [ 90%]
-tests/test_schemas.py::test_detection_response_schema PASSED             [ 95%]
-tests/test_schemas.py::test_quest_schemas PASSED                         [100%]
-======================== 21 passed in 2.84s ========================
-```
+31 pengujian otomatis (`test_detection.py`, `test_education.py`, `test_health.py`, `test_narration.py`, `test_quest_adventure.py`, `test_quests.py`, `test_schemas.py`) mencakup validasi 8 satwa Quest, narasi audio, dan skema API.
 
 ---
 

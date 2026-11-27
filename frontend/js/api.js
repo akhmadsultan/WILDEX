@@ -3,7 +3,17 @@
  */
 class ApiClient {
   constructor(baseUrl = '') {
-    this.baseUrl = baseUrl;
+    // If not running directly on backend port 8000 (e.g. running via VS Code Live Server on 5500),
+    // point to the FastAPI backend at http://localhost:8000
+    if (!baseUrl && typeof window !== 'undefined' && window.location) {
+      if (window.location.port && window.location.port !== '8000') {
+        this.baseUrl = `${window.location.protocol}//${window.location.hostname}:8000`;
+      } else {
+        this.baseUrl = '';
+      }
+    } else {
+      this.baseUrl = baseUrl;
+    }
   }
 
   async request(endpoint, options = {}) {
@@ -104,20 +114,116 @@ class ApiClient {
     return this.request('/api/achievements');
   }
 
-  async detectFrame(blob, confThreshold = null) {
+  async detectFrame(blob, confThreshold = null, mode = 'explore', target = null) {
     const formData = new FormData();
     formData.append('file', blob, 'frame.jpg');
 
-    let endpoint = '/api/detect';
+    const params = new URLSearchParams();
     if (confThreshold !== null && confThreshold !== undefined) {
-      endpoint += `?conf=${encodeURIComponent(confThreshold)}`;
+      params.append('conf', confThreshold);
+    }
+    if (mode) {
+      params.append('mode', mode);
+    }
+    // In Quest mode, pass the active target so backend narrows YOLO-World
+    // prompts to that animal only and relabels raw classes to it.
+    if (mode === 'quest' && target) {
+      params.append('target', target);
     }
 
-    return this.request(endpoint, {
+    const query = params.toString() ? `?${params.toString()}` : '';
+    return this.request(`/api/detect${query}`, {
       method: 'POST',
       body: formData
+    });
+  }
+
+  // --- 10-Animal Quest Adventure API ---
+
+  async getQuestAdventureTargets() {
+    return this.request('/api/quest-adventure/targets');
+  }
+
+  async startQuestAdventure(username = 'Petualang Rimba', avatar = 'explorer_owl', playerId = null) {
+    return this.request('/api/quest-adventure/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, avatar, player_id: playerId })
+    });
+  }
+
+  async validateQuestTarget(sessionId, playerId, animalId, detectedClasses, confidences = null) {
+    return this.request('/api/quest-adventure/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: sessionId,
+        player_id: playerId,
+        animal_id: animalId,
+        detected_classes: detectedClasses,
+        confidences: confidences
+      })
+    });
+  }
+
+  async changeQuestTarget(sessionId, playerId) {
+    return this.request('/api/quest-adventure/change-target', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: sessionId,
+        player_id: playerId
+      })
+    });
+  }
+
+  async completeQuestAdventure(sessionId, playerId) {
+    return this.request('/api/quest-adventure/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: sessionId,
+        player_id: playerId
+      })
+    });
+  }
+
+  // --- Leaderboard API ---
+
+  async getFastestLeaderboard() {
+    return this.request('/api/leaderboard/fastest');
+  }
+
+  async getXPLeaderboard() {
+    return this.request('/api/leaderboard/xp');
+  }
+
+  // --- Players & Journal API ---
+
+  async getPlayerProfile(username, avatar = 'explorer_owl') {
+    return this.request('/api/players/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, avatar })
+    });
+  }
+
+  async getPlayerJournal(playerId) {
+    return this.request(`/api/players/${encodeURIComponent(playerId)}/journal`);
+  }
+
+  async recordExploreDiscovery(playerId, animalId, confidence = 0.6) {
+    return this.request('/api/players/explore-discovery', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        player_id: playerId,
+        animal_id: animalId,
+        confidence: confidence
+      })
     });
   }
 }
 
 export const api = new ApiClient();
+

@@ -1,8 +1,9 @@
 /**
- * Wildlife and Object Encyclopedia Controller.
+ * Wildlife Journal & Encyclopedia Controller - Screen 8 (Collection Album)
+ * and Screen 9 (Journal Entry Details).
  */
 import { api } from './api.js';
-import { ui } from './ui.js';
+import { storage } from './storage.js';
 
 class EncyclopediaController {
   constructor() {
@@ -11,6 +12,7 @@ class EncyclopediaController {
     this.allEntries = [];
     this.searchTerm = '';
     this.selectedCategory = 'all';
+    this.currentEntry = null;
 
     this.gridEl = null;
     this.searchInputEl = null;
@@ -18,30 +20,39 @@ class EncyclopediaController {
   }
 
   async init() {
-    this.gridEl = document.getElementById('encyclopedia-grid');
-    this.searchInputEl = document.getElementById('encyclopedia-search');
-    this.categoryPills = document.querySelectorAll('.encyclopedia-filter-pill');
+    this.gridEl = document.getElementById('journal-grid-container');
+    this.searchInputEl = document.getElementById('journal-search-input');
+    this.categoryPills = document.querySelectorAll('.journal-filter-chip');
 
-    // Load data from API
     await this.loadData();
 
-    // Search input listener
+    // Search input
     if (this.searchInputEl) {
       this.searchInputEl.addEventListener('input', (e) => {
         this.searchTerm = e.target.value.toLowerCase().trim();
-        this.renderGrid();
+        this.renderJournal();
       });
     }
 
-    // Filter pills listener
+    // Filter chips
     if (this.categoryPills) {
       this.categoryPills.forEach(pill => {
         pill.addEventListener('click', (e) => {
           this.categoryPills.forEach(p => p.classList.remove('active'));
-          e.target.classList.add('active');
-          this.selectedCategory = e.target.dataset.category || 'all';
-          this.renderGrid();
+          e.currentTarget.classList.add('active');
+          this.selectedCategory = e.currentTarget.dataset.category || 'all';
+          this.renderJournal();
         });
+      });
+    }
+
+    // "Cari dengan Kamera" button on detail screen
+    const findWithCameraBtn = document.getElementById('btn-journal-find-camera');
+    if (findWithCameraBtn) {
+      findWithCameraBtn.addEventListener('click', () => {
+        if (window.appInstance) {
+          window.appInstance.switchScreen('screen-explore-intro');
+        }
       });
     }
   }
@@ -56,152 +67,165 @@ class EncyclopediaController {
       this.animals = animalsData || [];
       this.objects = objectsData || [];
 
-      // Combine entries
       this.allEntries = [
         ...this.animals.map(a => ({ ...a, is_animal: true })),
         ...this.objects.map(o => ({ ...o, is_animal: false }))
       ];
 
-      this.renderGrid();
+      this.renderJournal();
+      this.updateJournalStats();
     } catch (err) {
       console.error('Failed to load encyclopedia data:', err);
     }
   }
 
-  renderGrid() {
+  updateJournalStats() {
+    const discovered = storage.getDiscoveredClasses();
+    const animalEntries = this.animals;
+    let discoveredAnimalsCount = 0;
+
+    animalEntries.forEach(a => {
+      if (discovered[a.class_name.toLowerCase()]) {
+        discoveredAnimalsCount++;
+      }
+    });
+
+    const countEl = document.getElementById('journal-discovered-count');
+    const barEl = document.getElementById('journal-progress-bar');
+    const percent = Math.round((discoveredAnimalsCount / Math.max(1, animalEntries.length)) * 100);
+
+    if (countEl) countEl.textContent = `${discoveredAnimalsCount} / ${animalEntries.length} Satwa Ditemukan`;
+    if (barEl) barEl.style.width = `${percent}%`;
+  }
+
+  renderJournal() {
     if (!this.gridEl) return;
     this.gridEl.innerHTML = '';
 
+    const discovered = storage.getDiscoveredClasses();
+
     const filtered = this.allEntries.filter(entry => {
-      // Category filter
       if (this.selectedCategory === 'animal' && !entry.is_animal) return false;
       if (this.selectedCategory === 'everyday' && entry.is_animal) return false;
-      if (this.selectedCategory !== 'all' && this.selectedCategory !== 'animal' && this.selectedCategory !== 'everyday') {
-        if (entry.category !== this.selectedCategory) return false;
-      }
 
-      // Search term filter
       if (this.searchTerm) {
         const dName = (entry.display_name || '').toLowerCase();
         const cName = (entry.class_name || '').toLowerCase();
         const sName = (entry.scientific_name || '').toLowerCase();
         return dName.includes(this.searchTerm) || cName.includes(this.searchTerm) || sName.includes(this.searchTerm);
       }
-
       return true;
     });
 
     if (filtered.length === 0) {
       this.gridEl.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--color-text-muted);">
+        <div class="empty-state-card" style="grid-column: 1 / -1;">
           <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🍃</div>
-          <h3>Tidak ada entri ensiklopedia yang cocok</h3>
-          <p>Coba kata kunci pencarian lain atau pilih kategori berbeda.</p>
+          <h3>Tidak ada entri jurnal yang cocok</h3>
+          <p>Coba kata kunci pencarian lain atau pilih filter yang berbeda.</p>
         </div>
       `;
       return;
     }
 
     filtered.forEach(entry => {
+      const isDiscovered = !!discovered[entry.class_name.toLowerCase()];
+      const discoveryInfo = discovered[entry.class_name.toLowerCase()];
       const card = document.createElement('div');
-      card.className = 'encyclopedia-card';
+      card.className = `journal-collectible-card ${isDiscovered ? 'is-unlocked' : 'is-locked'}`;
+      card.tabIndex = 0;
 
-      if (entry.is_animal) {
-        card.innerHTML = `
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
-            <div style="font-size: 2.2rem; line-height: 1;">${entry.icon_emoji || '🐾'}</div>
-            <span class="badge badge-animal">Satwa Liar</span>
+      const emoji = entry.icon_emoji || (entry.is_animal ? '🐾' : '📦');
+
+      card.innerHTML = `
+        <div class="journal-card-badge-wrap">
+          <div class="journal-card-icon ${isDiscovered ? 'unlocked-icon' : 'locked-icon'}">
+            ${isDiscovered ? emoji : '🔒'}
           </div>
-          <h3 style="margin-bottom: 2px;">${entry.display_name}</h3>
-          <div style="font-size: 0.85rem; font-style: italic; color: var(--color-emerald-400); margin-bottom: 0.5rem;">
-            ${entry.scientific_name}
+          ${isDiscovered ? '<span class="journal-check-pill">✓</span>' : ''}
+        </div>
+        <div class="journal-card-info">
+          <h4 class="journal-card-title">${isDiscovered ? entry.display_name : '??? (Terkunci)'}</h4>
+          <div class="journal-card-sub">
+            ${isDiscovered 
+              ? (entry.scientific_name || 'Satwa Liar') 
+              : 'Temukan satwa ini dengan kamera'}
           </div>
-          <p style="font-size: 0.85rem; color: var(--color-text-sub); line-height: 1.5; margin-bottom: 1rem; flex: 1;">
-            ${entry.short_description}
-          </p>
-          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; border-top: 1px solid var(--color-border-subtle); padding-top: 0.75rem; margin-top: auto;">
-            <span style="color: var(--color-text-muted);">IUCN: ${entry.iucn_status.split('/')[0]}</span>
-            <span style="color: var(--color-emerald-400); font-weight: 600;">Lihat Detail &rarr;</span>
+          <div class="journal-card-status">
+            ${isDiscovered 
+              ? `<span class="chip-tag chip-easy">Ditemukan ${discoveryInfo.count}x</span>` 
+              : `<span class="chip-tag chip-muted">Belum Teramati</span>`}
           </div>
-        `;
-      } else {
-        card.innerHTML = `
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
-            <div style="font-size: 1.8rem; line-height: 1;">📦</div>
-            <span class="badge badge-object">${entry.category}</span>
-          </div>
-          <h3 style="margin-bottom: 4px;">${entry.display_name}</h3>
-          <div style="font-size: 0.8rem; color: var(--color-text-muted); font-family: var(--font-family-mono); margin-bottom: 0.5rem;">
-            ${entry.class_name}
-          </div>
-          <p style="font-size: 0.85rem; color: var(--color-text-sub); line-height: 1.5; margin-bottom: 1rem; flex: 1;">
-            ${entry.description}
-          </p>
-          <div style="display: flex; align-items: center; justify-content: flex-end; font-size: 0.8rem; border-top: 1px solid var(--color-border-subtle); padding-top: 0.75rem; margin-top: auto;">
-            <span style="color: var(--color-sky-400); font-weight: 600;">Lihat Detail &rarr;</span>
-          </div>
-        `;
-      }
+        </div>
+      `;
 
       card.addEventListener('click', () => {
-        this.openEntryDetail(entry);
+        this.openEntryDetails(entry.class_name);
       });
 
       this.gridEl.appendChild(card);
     });
   }
 
-  openEntryDetail(entry) {
-    const modal = document.getElementById('education-modal');
-    const title = document.getElementById('edu-modal-title');
-    const body = document.getElementById('edu-modal-body');
+  openEntryDetails(className) {
+    const key = className.toLowerCase().trim();
+    const entry = this.allEntries.find(e => e.class_name.toLowerCase() === key);
+    if (!entry) return;
 
-    if (!modal || !body) return;
+    this.currentEntry = entry;
+    const discovered = storage.getDiscoveredClasses();
+    const isDiscovered = !!discovered[key];
+    const discoveryInfo = discovered[key];
 
-    title.textContent = entry.display_name;
+    // Populate Screen 9 fields
+    const emojiEl = document.getElementById('journal-detail-emoji');
+    const titleEl = document.getElementById('journal-detail-title');
+    const sciEl = document.getElementById('journal-detail-scientific');
+    const badgeEl = document.getElementById('journal-detail-status-pill');
+    const habitatEl = document.getElementById('journal-detail-habitat');
+    const dietEl = document.getElementById('journal-detail-diet');
+    const behaviorEl = document.getElementById('journal-detail-behavior');
+    const iucnEl = document.getElementById('journal-detail-iucn');
+    const factsListEl = document.getElementById('journal-detail-facts-list');
+    const descEl = document.getElementById('journal-detail-description');
 
-    let html = '';
-    if (entry.is_animal) {
-      html = `
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div style="font-size: 3rem; background: rgba(16, 185, 129, 0.15); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-            ${entry.icon_emoji || '🐾'}
-          </div>
-          <div>
-            <h3 style="margin-bottom: 2px;">${entry.display_name}</h3>
-            <p style="font-style: italic; color: var(--color-emerald-400);">${entry.scientific_name}</p>
-            <span class="badge badge-animal" style="margin-top: 4px;">Status Konservasi: ${entry.iucn_status}</span>
-          </div>
-        </div>
-        <p style="margin-bottom: 1rem; line-height: 1.6;">${entry.short_description}</p>
-        <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); margin-bottom: 1rem;">
-          <div style="margin-bottom: 0.5rem;"><strong>🌍 Habitat Alami:</strong> <span style="color: var(--color-text-sub);">${entry.habitat}</span></div>
-          <div style="margin-bottom: 0.5rem;"><strong>🥗 Pola Makan (Diet):</strong> <span style="color: var(--color-text-sub);">${entry.diet}</span></div>
-          <div><strong>🐾 Perilaku Alami:</strong> <span style="color: var(--color-text-sub);">${entry.behavior || '-'}</span></div>
-        </div>
-        <h4 style="margin-bottom: 0.5rem; color: var(--color-emerald-400);">Fakta Edukasi Ilmiah:</h4>
-        <ul style="padding-left: 1.25rem; color: var(--color-text-sub); margin-bottom: 1rem;">
-          ${(entry.educational_facts || []).map(f => `<li style="margin-bottom: 0.4rem; line-height: 1.5;">${f}</li>`).join('')}
-        </ul>
-        <div style="font-size: 0.8rem; color: var(--color-text-muted); border-top: 1px solid var(--color-border-subtle); padding-top: 0.75rem;">
-          Referensi Data: ${entry.references}
-        </div>
-      `;
-    } else {
-      html = `
-        <div style="margin-bottom: 1.25rem;">
-          <span class="badge badge-object" style="margin-bottom: 0.5rem;">Kategori: ${entry.category}</span>
-          <h3>${entry.display_name}</h3>
-          <p style="margin-top: 0.5rem; color: var(--color-text-sub); line-height: 1.6;">${entry.description}</p>
-        </div>
-        <div style="background: var(--color-bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--color-border-subtle); font-size: 0.85rem; color: var(--color-text-muted);">
-          Objek terdaftar dalam taksonomi COCO YOLO11n dengan identifier: <code>${entry.class_name}</code> (ID: ${entry.class_id}).
-        </div>
-      `;
+    if (emojiEl) emojiEl.textContent = entry.icon_emoji || (entry.is_animal ? '🐾' : '🔍');
+    if (titleEl) titleEl.textContent = entry.display_name;
+    if (sciEl) sciEl.textContent = entry.scientific_name || (entry.is_animal ? 'Fauna' : 'Objek COCO');
+
+    if (badgeEl) {
+      if (isDiscovered) {
+        badgeEl.className = 'status-tag status-tag-unlocked';
+        badgeEl.textContent = `✅ Telah Ditemukan (${discoveryInfo.count}x)`;
+      } else {
+        badgeEl.className = 'status-tag status-tag-locked';
+        badgeEl.textContent = '🔒 Belum Ditemukan';
+      }
     }
 
-    body.innerHTML = html;
-    ui.openModal('education-modal');
+    if (descEl) descEl.textContent = entry.short_description || entry.description || 'Spesies fauna yang dapat diidentifikasi oleh model kecerdasan buatan.';
+    if (habitatEl) habitatEl.textContent = entry.habitat || 'Lingkungan alami dan kawasan hidup satwa.';
+    if (dietEl) dietEl.textContent = entry.diet || 'Bervariasi sesuai makanan alami spesies.';
+    if (behaviorEl) behaviorEl.textContent = entry.behavior || 'Perilaku satwa dalam berinteraksi dengan lingkungan.';
+    if (iucnEl) iucnEl.textContent = entry.iucn_status || 'Data Deficient (DD)';
+
+    if (factsListEl) {
+      factsListEl.innerHTML = '';
+      const facts = entry.educational_facts || [
+        'Satwa ini memiliki adaptasi unik untuk bertahan hidup di habitat aslinya.',
+        'Kamera AI YOLO11n dapat mengenali ciri morfologi khas spesies ini secara otomatis.'
+      ];
+      facts.forEach(fact => {
+        const item = document.createElement('li');
+        item.className = 'fact-item-card';
+        item.innerHTML = `<span class="fact-star">⭐</span> <span>${fact}</span>`;
+        factsListEl.appendChild(item);
+      });
+    }
+
+    if (window.appInstance) {
+      window.appInstance.switchScreen('screen-journal-details');
+    }
   }
 }
 

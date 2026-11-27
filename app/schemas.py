@@ -1,4 +1,4 @@
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Any
 from pydantic import BaseModel, Field
 
 
@@ -159,3 +159,139 @@ class AchievementItem(BaseModel):
     points: int
     condition_type: str
     threshold: int
+
+
+# --- Quest Adventure & Leaderboard Schemas ---
+
+class QuestAnimalItem(BaseModel):
+    order: int
+    animal_id: str
+    common_name: str
+    scientific_name: str
+    english_name: str
+    detection_classes: List[str]
+    silhouette_id: str
+    illustration_id: str
+    clue: str
+    habitat: str
+    diet: str
+    characteristics: str
+    interesting_fact: str
+
+
+class QuestAdventureStartRequest(BaseModel):
+    player_id: Optional[str] = None
+    username: Optional[str] = "Petualang Rimba"
+    avatar: Optional[str] = "explorer_owl"
+
+
+class QuestAdventureStartResponse(BaseModel):
+    success: bool = True
+    session_id: str
+    player_id: str
+    started_at: float
+    current_animal_index: int
+    total_animals: int = 7
+    target_animal: QuestAnimalItem
+    completed_count: int = 0
+
+
+class QuestValidateTargetRequest(BaseModel):
+    session_id: str
+    player_id: str
+    animal_id: str
+    detected_classes: List[str]
+    confidences: Optional[Dict[str, float]] = None
+
+
+class QuestValidateTargetResponse(BaseModel):
+    validated: bool
+    matched_target: Optional[str] = None
+    current_animal_index: int
+    next_animal_index: int
+    is_quest_complete: bool
+    xp_awarded: int
+    feedback_message: str
+    discovery_card: Optional[Dict[str, Any]] = None
+    next_target_animal: Optional[QuestAnimalItem] = None
+    completed_count: int = 0
+
+
+class QuestAdventureCompleteRequest(BaseModel):
+    session_id: str
+    player_id: str
+
+
+class QuestAdventureCompleteResponse(BaseModel):
+    success: bool
+    session_id: str
+    player_id: str
+    completion_time_seconds: float
+    formatted_time: str
+    total_xp: int
+    bonus_xp: int
+    status: str
+    message: str
+
+
+class QuestChangeTargetRequest(BaseModel):
+    session_id: str
+    player_id: str
+
+
+class QuestChangeTargetResponse(BaseModel):
+    success: bool = True
+    session_id: str
+    target_animal: QuestAnimalItem
+    message: str = ""
+
+
+class PlayerProfileRequest(BaseModel):
+    username: str
+    avatar: Optional[str] = "explorer_owl"
+
+
+class PlayerProfileResponse(BaseModel):
+    player_id: str
+    username: str
+    avatar: str
+    total_xp: int
+    created_at: float
+
+
+class LeaderboardFastestItem(BaseModel):
+    rank: int
+    result_id: str
+    player_id: str
+    username: str
+    avatar: str
+    completion_time_seconds: float
+    formatted_time: str
+    total_xp: int
+    completed_at: float
+
+
+class LeaderboardXPItem(BaseModel):
+    rank: int
+    player_id: str
+    username: str
+    avatar: str
+    total_xp: int
+    total_discoveries: int
+    created_at: float
+
+
+class ExploreDiscoveryRequest(BaseModel):
+    player_id: str
+    animal_id: str
+    confidence: float = 0.5
+
+
+class ExploreDiscoveryResponse(BaseModel):
+    success: bool
+    animal_id: str
+    xp_gained: int
+    total_xp: int
+    is_first_discovery: bool
+    discovery_card: Optional[Dict[str, Any]] = None
+
