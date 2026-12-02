@@ -6,14 +6,15 @@
 import { storage } from './storage.js';
 import { api } from './api.js';
 import { ui } from './ui.js';
-import { explore } from './explore.js?v=20261122';
-import { questAdventureController } from './quest.js?v=20261124';
-import { leaderboardController } from './leaderboard.js?v=20261122';
+import { explore } from './explore.js?v=20261201b';
+import { questAdventureController } from './quest.js?v=20261201c';
+import { leaderboardController } from './leaderboard.js?v=20261201';
 import { getMascotSvg } from './mascot.js';
 import { getGameIconSvg } from './icons.js';
 import { particleBg } from './particles.js';
 import { getAnimalIllustration, getAnimalSilhouette } from './animal-art.js?v=20261122c';
-import { narrationController } from './narration.js?v=20261127';
+import { narrationController } from './narration.js?v=20261129';
+import { nesamateController } from './nesamate.js?v=20261201c';
 
 class App {
   constructor() {
@@ -44,6 +45,9 @@ class App {
     await questAdventureController.init();
     await leaderboardController.init();
     narrationController.init();
+
+    // Verify NesaMate portal token (?t=...) if visitor arrived from NesaMate
+    await nesamateController.init();
 
     // Update home screen data
     this.updateHomeScreen();
@@ -315,6 +319,7 @@ class App {
       this.updateHomeScreen();
     } else if (screenId === 'screen-leaderboard') {
       leaderboardController.loadAndRender();
+      nesamateController.syncReturnButtons();
     } else if (screenId === 'screen-journal') {
       this.renderJournal();
     }
@@ -370,7 +375,16 @@ class App {
   openPlayerProfileModal() {
     const modal = document.getElementById('modal-player-profile');
     const input = document.getElementById('input-profile-username');
-    if (input) input.value = storage.getUsername();
+    if (input) {
+      input.value = storage.getUsername();
+      if (nesamateController.isActive()) {
+        input.readOnly = true;
+        input.title = 'Nama otomatis dari NesaMate';
+      } else {
+        input.readOnly = false;
+        input.title = '';
+      }
+    }
     if (modal) modal.classList.add('open');
   }
 

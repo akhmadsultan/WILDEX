@@ -13,44 +13,45 @@
 import { api } from './api.js';
 import { storage } from './storage.js';
 import { ui } from './ui.js';
-import { explore } from './explore.js?v=20261122';
+import { explore } from './explore.js?v=20261201b';
 import { getAnimalSilhouette, getTrophyIllustration } from './animal-art.js?v=20261122c';
+import { nesamateController } from './nesamate.js?v=20261201c';
 
 // Quest constants
-const QUEST_TIME_LIMIT_MS  = 15 * 60 * 1000;   // 15 minutes
-const STREAK_REQUIRED_MS   = 3500;              // 3.5 seconds hold (lebih responsif untuk scanning layar/kamera hp)
-const STREAK_FRESHNESS_MS  = 5000;              // reset if no fresh match within this window (5000ms gives stable CPU margin)
-const STREAK_MIN_FRAMES    = 2;                 // min. matching frames before validation (was 3)
+const QUEST_TIME_LIMIT_MS = 10 * 60 * 1000;   // 10 minutes
+const STREAK_REQUIRED_MS = 2500;              // 2.5 seconds hold (lebih responsif untuk hewan aktif seperti ayam/bebek)
+const STREAK_FRESHNESS_MS = 1600;              // reset cepat jika deteksi hilang > 1.6 detik (anti false-positive terpisah)
+const STREAK_MIN_FRAMES = 3;                 // min. 3 matching frames before validation
 
 class QuestAdventureController {
   constructor() {
     // Session state
-    this.sessionId      = null;
-    this.playerId       = null;
-    this.currentIndex   = 0;
-    this.totalAnimals   = 8;
-    this.targetAnimal   = null;
-    this.allTargets     = [];
+    this.sessionId = null;
+    this.playerId = null;
+    this.currentIndex = 0;
+    this.totalAnimals = 8;
+    this.targetAnimal = null;
+    this.allTargets = [];
     this.silhouetteVisible = true;
 
     // Camera view state: 'clue' | 'camera'
     this._cameraView = 'clue';
 
     // 5-second streak state
-    this._streakStart       = null;  // timestamp when streak started
-    this._streakActive      = false;
-    this._lastMatchAt       = null;  // timestamp of last matching detection
-    this._matchFrameCount   = 0;     // consecutive matching frames seen
+    this._streakStart = null;  // timestamp when streak started
+    this._streakActive = false;
+    this._lastMatchAt = null;  // timestamp of last matching detection
+    this._matchFrameCount = 0;     // consecutive matching frames seen
     this._lastDetectedClasses = [];
-    this._streakRafId       = null;  // requestAnimationFrame id for UI tick
+    this._streakRafId = null;  // requestAnimationFrame id for UI tick
     this._pendingValidation = false;
     this._postValidationCooldown = false;
     this._nextTargetAnimal = null;
 
-    // 15-minute countdown
-    this._questStartTime  = null;
-    this._timerInterval   = null;
-    this._timerExpired    = false;
+    // 10-minute countdown
+    this._questStartTime = null;
+    this._timerInterval = null;
+    this._timerExpired = false;
   }
 
   async init() {
@@ -78,12 +79,20 @@ class QuestAdventureController {
    * Routes to NameInput screen first.
    */
   goToNameInput() {
-    // Pre-fill with stored username
+    // Prioritize NesaMate display_name if verified, and lock field so user just clicks Continue
     const nameInput = document.getElementById('input-quest-username');
+    const nesaName = nesamateController.getDisplayName();
+    const storedName = storage.getUsername();
     if (nameInput) {
-      nameInput.value = storage.getUsername() !== 'Petualang Rimba'
-        ? storage.getUsername()
-        : '';
+      if (nesamateController.isActive() && nesaName) {
+        nameInput.value = String(nesaName).trim().slice(0, 32);
+        nameInput.readOnly = true;
+        nameInput.style.opacity = '0.85';
+      } else {
+        nameInput.readOnly = false;
+        nameInput.style.opacity = '';
+        nameInput.value = storedName !== 'Petualang Rimba' ? storedName : '';
+      }
     }
     if (window.appInstance) {
       window.appInstance.switchScreen('screen-quest-name-input');
@@ -115,11 +124,11 @@ class QuestAdventureController {
       ui.showToast('Memulai Wildlife Quest...', 'info');
       const res = await api.startQuestAdventure(username, 'explorer_owl', playerId);
 
-      this.sessionId    = res.session_id;
-      this.playerId     = res.player_id;
+      this.sessionId = res.session_id;
+      this.playerId = res.player_id;
       this.currentIndex = res.current_animal_index || 0;
       this.totalAnimals = res.total_animals || 8;
-      this.sessionXP    = 0;
+      this.sessionXP = 0;
       this.silhouetteVisible = true;
       this._timerExpired = false;
       this._pendingValidation = false;
@@ -128,6 +137,9 @@ class QuestAdventureController {
       if (this.playerId) storage.setPlayerId(this.playerId);
 
       this.targetAnimal = res.target_animal;
+
+      // Report 'started' to NesaMate if visitor came from NesaMate
+      nesamateController.notifyStarted('quest', { session_id: this.sessionId });
 
       // Show silhouette+clue view first (not camera)
       this._showClueView();
@@ -140,9 +152,9 @@ class QuestAdventureController {
       this.updateQuestHUD();
 
       // 1. Hook detections callback IMMEDIATELY
-      explore.onQuestDetections = (detections) => this.onDetections(detections);
+      explore.onQuestDetections = (detections, imgW, imgH) => this.onDetections(detections, imgW, imgH);
 
-      // 2. Start 15-minute countdown IMMEDIATELY
+      // 2. Start 10-minute countdown IMMEDIATELY
       this._questStartTime = Date.now();
       this._startTimer();
 
@@ -163,23 +175,23 @@ class QuestAdventureController {
 
   _showClueView() {
     this._cameraView = 'clue';
-    const clueView     = document.getElementById('quest-clue-view');
-    const camViewport  = document.getElementById('quest-camera-viewport');
-    const streakWrap   = document.getElementById('quest-streak-bar-wrap');
-    if (clueView)    clueView.style.display = 'flex';
+    const clueView = document.getElementById('quest-clue-view');
+    const camViewport = document.getElementById('quest-camera-viewport');
+    const streakWrap = document.getElementById('quest-streak-bar-wrap');
+    if (clueView) clueView.style.display = 'flex';
     if (camViewport) camViewport.style.display = 'none';
-    if (streakWrap)  streakWrap.style.display = 'none';
+    if (streakWrap) streakWrap.style.display = 'none';
     this._resetStreak();
   }
 
   _showCameraView() {
     this._cameraView = 'camera';
-    const clueView     = document.getElementById('quest-clue-view');
-    const camViewport  = document.getElementById('quest-camera-viewport');
-    const streakWrap   = document.getElementById('quest-streak-bar-wrap');
-    if (clueView)    clueView.style.display = 'none';
+    const clueView = document.getElementById('quest-clue-view');
+    const camViewport = document.getElementById('quest-camera-viewport');
+    const streakWrap = document.getElementById('quest-streak-bar-wrap');
+    if (clueView) clueView.style.display = 'none';
     if (camViewport) camViewport.style.display = 'flex';
-    if (streakWrap)  streakWrap.style.display = 'block';
+    if (streakWrap) streakWrap.style.display = 'block';
 
     // Ensure detection callback is wired
     explore.onQuestDetections = (detections) => this.onDetections(detections);
@@ -196,7 +208,7 @@ class QuestAdventureController {
       }
     }
 
-    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 2.5 detik!');
   }
 
   // ── HUD Updates ─────────────────────────────────────────────────────────────
@@ -269,7 +281,7 @@ class QuestAdventureController {
     this.silhouetteVisible = !this.silhouetteVisible;
 
     const silhouetteSection = document.getElementById('quest-silhouette-container');
-    const toggleBtn         = document.getElementById('btn-toggle-silhouette');
+    const toggleBtn = document.getElementById('btn-toggle-silhouette');
 
     if (this.silhouetteVisible) {
       if (silhouetteSection) silhouetteSection.style.visibility = 'visible';
@@ -297,10 +309,10 @@ class QuestAdventureController {
 
   _tickTimer() {
     if (!this._questStartTime) return;
-    const elapsed   = Date.now() - this._questStartTime;
+    const elapsed = Date.now() - this._questStartTime;
     const remaining = Math.max(0, QUEST_TIME_LIMIT_MS - elapsed);
-    const mins      = Math.floor(remaining / 60000);
-    const secs      = Math.floor((remaining % 60000) / 1000);
+    const mins = Math.floor(remaining / 60000);
+    const secs = Math.floor((remaining % 60000) / 1000);
 
     const timeFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     document.querySelectorAll('.quest-timer-val').forEach(el => {
@@ -318,29 +330,56 @@ class QuestAdventureController {
     }
   }
 
-  _handleTimerExpired() {
+  async _handleTimerExpired() {
     explore.stopCameraSession();
     this._resetStreak();
     ui.showToast('Waktu Quest habis! Coba lagi dengan lebih cepat.', 'error', 4000);
+
+    if (nesamateController.isActive()) {
+      await nesamateController.notifyCompleted({
+        score: (this.currentIndex || 0) * 100,
+        duration_s: Math.round(QUEST_TIME_LIMIT_MS / 1000),
+        payload: {
+          mode: 'quest',
+          reason: 'time_expired',
+          satwa_ditemukan: this.currentIndex || 0,
+        },
+      });
+    }
+
     setTimeout(() => {
-      if (window.appInstance) window.appInstance.switchScreen('screen-home');
+      if (!window.appInstance) return;
+      if (nesamateController.isActive() && nesamateController.isCompletedSent()) {
+        window.appInstance.switchScreen('screen-leaderboard');
+      } else {
+        window.appInstance.switchScreen('screen-home');
+      }
     }, 2500);
   }
 
   // ── 5-Second Streak Detection ───────────────────────────────────────────────
 
-  onDetections(detections) {
+  onDetections(detections, imgWidth = 0, imgHeight = 0) {
     // Only process if in camera view and quest is active
     if (this._cameraView !== 'camera') return;
     if (!this.sessionId || !this.targetAnimal) return;
     if (this._pendingValidation || this._postValidationCooldown) return;
     if (this._timerExpired) return;
 
-    const detectedClasses = detections.map(d => d.class_name.toLowerCase().trim());
+    // Filter out tiny background noise patches (< 0.5% of frame area)
+    const frameArea = imgWidth > 0 && imgHeight > 0 ? imgWidth * imgHeight : 0;
+    const validDetections = (detections || []).filter(d => {
+      if (!frameArea || !d.bbox) return true;
+      const bw = Math.max(0, (d.bbox.x2 || 0) - (d.bbox.x1 || 0));
+      const bh = Math.max(0, (d.bbox.y2 || 0) - (d.bbox.y1 || 0));
+      return (bw * bh) / frameArea >= 0.005;
+    });
+
+    const detectedClasses = validDetections.map(d => d.class_name.toLowerCase().trim());
     // Confidence per class (max jika spesies sama muncul beberapa bbox) —
     // dikirim ke backend untuk validasi fail-closed anti false positive.
     const confidencesByClass = {};
-    detections.forEach(d => {
+    validDetections.forEach(d => {
       const cls = String(d.class_name).toLowerCase().trim();
       const conf = Number(d.confidence) || 0;
       confidencesByClass[cls] = Math.max(confidencesByClass[cls] || 0, conf);
@@ -353,8 +392,8 @@ class QuestAdventureController {
     if (hasMatch) {
       const now = Date.now();
       if (!this._streakActive) {
-        this._streakStart     = now;
-        this._streakActive    = true;
+        this._streakStart = now;
+        this._streakActive = true;
         this._matchFrameCount = 0;
         this._startStreakUiLoop();
       }
@@ -364,7 +403,7 @@ class QuestAdventureController {
       this._lastConfidences = confidencesByClass;
       // Bar/banner is updated smoothly by the rAF loop (see _streakTick)
     } else if (!this._streakActive) {
-      this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+      this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 2.5 detik!');
     }
     // If streak is active but this frame has no match: do nothing here —
     // the rAF loop resets the streak once matches go stale (freshness window).
@@ -387,12 +426,12 @@ class QuestAdventureController {
       // Stale match → reset
       if (this._lastMatchAt == null || (now - this._lastMatchAt) > STREAK_FRESHNESS_MS) {
         this._resetStreak();
-        this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+        this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 2.5 detik!');
         return;
       }
 
       const streakElapsed = now - this._streakStart;
-      const streakPct     = Math.min(100, (streakElapsed / STREAK_REQUIRED_MS) * 100);
+      const streakPct = Math.min(100, (streakElapsed / STREAK_REQUIRED_MS) * 100);
       this._updateStreakBar(streakPct);
       const remainingSecs = Math.max(0, (STREAK_REQUIRED_MS - streakElapsed) / 1000).toFixed(1);
       this.updateFeedbackBanner(null, `📸 Tahan kamera! ${remainingSecs}s...`);
@@ -426,23 +465,23 @@ class QuestAdventureController {
     // Kelas generik (bird/cat/lizard/cow dll.) dihapus agar objek domestik
     // seperti handuk/bantal tidak bisa memicu quest.
     const detectionMap = {
-      deer:        ['deer', 'rusa'],
-      spotted_deer:['spotted_deer', 'spotted deer', 'chital', 'axis deer'],
-      peacock:     ['green peacock', 'white peacock', 'peacock', 'merak'],
-      iguana:      ['iguana', 'green iguana'],
-      goose:       ['goose', 'swan', 'angsa', 'angsa putih'],
-      duck:        ['duck', 'mallard', 'bebek'],
-      pigeon:      ['pigeon', 'dove', 'merpati', 'burung dara'],
-      chicken:     ['chicken', 'rooster', 'hen', 'ayam', 'ayam jago', 'ayam betina'],
+      deer: ['deer', 'rusa'],
+      spotted_deer: ['spotted_deer', 'spotted deer', 'chital', 'axis deer'],
+      peacock: ['green peacock', 'white peacock', 'peacock', 'merak'],
+      iguana: ['iguana', 'green iguana'],
+      goose: ['goose', 'swan', 'angsa', 'angsa putih'],
+      duck: ['duck', 'mallard', 'bebek'],
+      pigeon: ['pigeon', 'dove', 'merpati', 'burung dara'],
+      chicken: ['chicken', 'rooster', 'hen', 'ayam', 'ayam jago', 'ayam betina'],
     };
     const allowed = detectionMap[animalId] || [];
     return cls === animalId || allowed.includes(cls);
   }
 
   _resetStreak() {
-    this._streakStart     = null;
-    this._streakActive    = false;
-    this._lastMatchAt     = null;
+    this._streakStart = null;
+    this._streakActive = false;
+    this._lastMatchAt = null;
     this._matchFrameCount = 0;
     this._lastConfidences = {};
     this._stopStreakUiLoop();
@@ -493,10 +532,10 @@ class QuestAdventureController {
   // ── Validation Overlay ───────────────────────────────────────────────────────
 
   _showValidationOverlay(success, res) {
-    const overlay   = document.getElementById('quest-validation-overlay');
-    const circle    = document.getElementById('quest-val-circle');
-    const img       = document.getElementById('quest-val-img');
-    const title     = document.getElementById('quest-validation-title');
+    const overlay = document.getElementById('quest-validation-overlay');
+    const circle = document.getElementById('quest-val-circle');
+    const img = document.getElementById('quest-val-img');
+    const title = document.getElementById('quest-validation-title');
     const actionBtn = document.getElementById('btn-validation-action');
 
     if (!overlay) {
@@ -566,18 +605,18 @@ class QuestAdventureController {
   }
 
   _onValidationFail() {
-    this._pendingValidation  = false;
+    this._pendingValidation = false;
     this._postValidationCooldown = false;
     this._resetStreak();
-    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 3.5 detik!');
+    this.updateFeedbackBanner(false, 'Arahkan kamera ke hewan selama 2.5 detik!');
   }
 
   // ── Feedback Banner ──────────────────────────────────────────────────────────
 
   updateFeedbackBanner(success, message) {
     const banner = document.getElementById('quest-feedback-banner') ||
-                   document.getElementById('quest-feedback-card') ||
-                   document.querySelector('.camera-bottom-hint-card');
+      document.getElementById('quest-feedback-card') ||
+      document.querySelector('.camera-bottom-hint-card');
     const iconEl = document.getElementById('quest-feedback-icon');
     const textEl = document.getElementById('quest-feedback-text');
 
@@ -603,7 +642,7 @@ class QuestAdventureController {
 
   onDiscoveryContinue() {
     if (window.appInstance) window.appInstance.closeDiscoveryModal();
-    this._pendingValidation  = false;
+    this._pendingValidation = false;
     this._postValidationCooldown = false;
     this._resetStreak();
     this._showClueView();
@@ -621,7 +660,7 @@ class QuestAdventureController {
         this._resetStreak();
         this._showClueView();
         this.updateQuestHUD();
-        ui.showToast(res.message || `Target diganti ke ${res.target_animal.common_name}.`, 'info');
+        ui.showToast(res.message || 'Target diganti ke satwa lain!', 'info');
       } else {
         ui.showToast('Tidak ada hewan lain yang bisa diganti saat ini.', 'info');
       }
@@ -642,6 +681,13 @@ class QuestAdventureController {
       storage.recordDailyActivity?.('quest');
       this.populateCompletionScreen(result);
 
+      await nesamateController.notifyCompleted({
+        score: result.total_xp || 100,
+        duration_s: Math.max(1, Math.round(result.completion_time_seconds || 1)),
+        payload: { mode: 'quest', satwa_ditemukan: this.totalAnimals || 8 },
+      });
+      nesamateController.syncReturnButtons();
+
       if (window.appInstance) {
         window.appInstance.switchScreen('screen-quest-completion');
       }
@@ -658,7 +704,7 @@ class QuestAdventureController {
   }
 
   populateCompletionScreen(result) {
-    const timeEl  = document.getElementById('completion-total-time');
+    const timeEl = document.getElementById('completion-total-time');
     const countEl = document.getElementById('completion-found-count');
 
     if (timeEl) {
@@ -690,7 +736,7 @@ class QuestAdventureController {
     explore.stopCameraSession();
     this._resetStreak();
     this._closeValidationOverlay();
-    this.sessionId    = null;
+    this.sessionId = null;
     this.targetAnimal = null;
     this.currentIndex = 0;
     this._nextTargetAnimal = null;

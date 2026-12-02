@@ -1,72 +1,79 @@
 /**
- * AI Wildlife Explorer — Official Figma Design Tokens
- * 1:1 Synchronized from Figma File "AI project" (vECyYCjCYZv5XIiWTXV0oG)
+ * WILDEX — Botanical Forest & Parchment Design Tokens
+ * Palette: #F5F1E6 (Parchment), #FFFFFF (White), #1F392C (Forest Green), #2B2B2B (Charcoal)
+ * Card Accents: Sage Green #97B462 -> #E6DBA3, #E1D6A0 -> #AEBB76
  */
 :root {
-  /* ── Brand Colors from Figma ───────────────────────────────────── */
-  --bg-app:          #FFF8F0;  /* Warm Ivory Cream canvas */
-  --bg-card:         #FFFFFF;
-  --bg-cream:        #FFF8F0;
-  --bg-yellow:       #FBB901;  /* Golden Sunflower / Header Marigold */
-  --bg-yellow-soft:  #FFF5CC;
+  /* ── Brand Colors ──────────────────────────────────────────────── */
+  --bg-app:          #F5F1E6;  /* Warm Parchment Ivory */
+  --bg-card:         #FFFFFF;  /* Pure White */
+  --bg-cream:        #F5F1E6;
+  --bg-yellow:       #1F392C;  /* Deep Forest Green (Primary Headers & Sheets) */
+  --bg-yellow-soft:  #EAE4D3;
+
+  /* Sage Botanical Card Accents */
+  --color-sage:      #97B462;
+  --color-sage-lt:   #E6DBA3;
+  --color-sage-mid:  #AEBB76;
+  --color-sage-pale: #E1D6A0;
 
   /* Action Buttons */
-  --color-quest:     #E67C2E;  /* Quest / Orange Action Button */
-  --color-quest-dk:  #C8631B;
-  --color-quest-lt:  #FDE5D2;
+  --color-quest:     #1F392C;  /* Primary Forest Green Action Button */
+  --color-quest-dk:  #14261D;
+  --color-quest-lt:  #DDE5DC;
 
-  --color-explore:   #6CBE58;  /* Explore / Fresh Green Button */
-  --color-explore-dk:#56A543;
-  --color-explore-lt:#E2F6DD;
+  --color-explore:   #3B624B;  /* Mid Forest Green Explore Button */
+  --color-explore-dk:#2B4A38;
+  --color-explore-lt:#E2ECE4;
 
-  --color-lb:        #2497C7;  /* Leaderboard / Cerulean Cyan Button */
-  --color-lb-dk:     #1B7BA3;
-  --color-lb-lt:     #D8F0FA;
+  --color-lb:        #2B2B2B;  /* Deep Charcoal Leaderboard Button */
+  --color-lb-dk:     #1A1A1A;
+  --color-lb-lt:     #E5E5E5;
 
   /* Validation States */
-  --color-success:   #6CBE58;  /* Satwa Sesuai (Green) */
-  --color-success-dk:#56A543;
-  --color-danger:    #EC1C24;  /* Satwa Tidak Sesuai (Crimson Red) */
-  --color-danger-dk: #C5131A;
+  --color-success:   #3B7A4A;  /* Satwa Sesuai */
+  --color-success-dk:#2A5C36;
+  --color-danger:    #C93B3B;  /* Satwa Tidak Sesuai */
+  --color-danger-dk: #A12A2A;
 
-  /* Yellow accents */
-  --color-yellow:    #FBB901;
-  --color-yellow-dk: #D89F00;
-  --color-yellow-badge: #FEEA3D;
+  /* Accent aliases */
+  --color-yellow:    #97B462;
+  --color-yellow-dk: #7B984A;
+  --color-yellow-badge: #E6DBA3;
 
   /* Text Colors */
-  --color-text:      #2B2B2B;  /* Deep Charcoal / Neutral */
-  --color-text-card: #A14400;  /* Warm Deep Brown (Descriptions & Clues) */
-  --color-text-header: #F5F5F5; /* Pure/Light for Yellow Header text */
-  --color-text-sub:  #7A5C2E;
-  --color-text-muted:#A6957B;
+  --color-text:      #2B2B2B;  /* Deep Charcoal */
+  --color-text-card: #2B2B2B;  /* Crisp Readable Charcoal on Parchment */
+  --color-text-header: #F5F1E6;/* Warm Parchment for Dark Forest Headers */
+  --color-text-sub:  #4E5B52;
+  --color-text-muted:#7B847C;
   --color-text-white:#FFFFFF;
-  --color-text-lb:   #BF6731;  /* Leaderboard rank player text */
+  --color-text-lb:   #1F392C;  /* Forest Green player names */
 
   /* Border */
-  --color-border:    #EEDCC5;
-  --color-border-dk: #D4B87A;
+  --color-border:    #D8D1C0;
+  --color-border-dk: #B8B09C;
 
   /* Camera overlay */
-  --color-camera-bg: #0D1117;
-  --color-camera-ov: rgba(0, 0, 0, 0.65);
+  --color-camera-bg: #0D1410;
+  --color-camera-ov: rgba(15, 28, 21, 0.65);
 
-  /* ── Typography from Figma ─────────────────────────────────────── */
+  /* ── Typography ────────────────────────────────────────────────── */
   --font-display: 'Grandstander', cursive, system-ui, -apple-system, sans-serif;
   --font-body:    'Nunito', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font:         var(--font-body);
 
-  /* ── Border Radius from Figma ──────────────────────────────────── */
+  /* ── Border Radius ─────────────────────────────────────────────── */
   --r-sm:   10px;
   --r-md:   16px;
   --r-lg:   20px;
-  --r-card: 30px;   /* Frame 3 / Modal Dialogs cornerRadius: 30px */
-  --r-pill: 60px;   /* Action buttons cornerRadius: 60px */
+  --r-card: 30px;
+  --r-pill: 60px;
 
-  /* ── Shadows from Figma ────────────────────────────────────────── */
-  --shadow-btn:     0 4px 4px rgba(0, 0, 0, 0.35); /* Figma dropShadow: y:4, r:4, a:0.35 */
-  --shadow-modal:   0 4px 7.5px rgba(0, 0, 0, 0.25); /* Figma Frame 3 dropShadow */
-  --shadow-card:    0 4px 0 #EEDCC5;
+  /* ── Shadows ───────────────────────────────────────────────────── */
+  --shadow-btn:     0 4px 6px rgba(31, 57, 44, 0.28);
+  --shadow-modal:   0 6px 18px rgba(0, 0, 0, 0.24);
+  --shadow-card:    0 4px 0 #D8D1C0;
 
   /* ── Transitions ───────────────────────────────────────────────── */
   --t-fast:   120ms ease;

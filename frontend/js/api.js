@@ -190,12 +190,12 @@ class ApiClient {
 
   // --- Leaderboard API ---
 
-  async getFastestLeaderboard() {
-    return this.request('/api/leaderboard/fastest');
+  async getFastestLeaderboard(limit = 10, offset = 0) {
+    return this.request(`/api/leaderboard/fastest?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
   }
 
-  async getXPLeaderboard() {
-    return this.request('/api/leaderboard/xp');
+  async getXPLeaderboard(limit = 10, offset = 0) {
+    return this.request(`/api/leaderboard/xp?limit=${encodeURIComponent(limit)}&offset=${encodeURIComponent(offset)}`);
   }
 
   // --- Players & Journal API ---
@@ -220,6 +220,31 @@ class ApiClient {
         player_id: playerId,
         animal_id: animalId,
         confidence: confidence
+      })
+    });
+  }
+
+  // --- NesaMate Portal Integration API ---
+
+  async verifyNesaMateToken(token) {
+    return this.request('/api/nesamate/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    });
+  }
+
+  async sendNesaMateEvent({ visitor_id, event_type, event_id = null, score = null, duration_s = null, payload = null }) {
+    return this.request('/api/nesamate/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        visitor_id,
+        event_type,
+        event_id,
+        score,
+        duration_s,
+        payload
       })
     });
   }

@@ -64,11 +64,11 @@ class DetectionOverlay {
 
   /**
    * Smooth bounding boxes across frames using IoU tracking and EMA smoothing,
-   * keeping boxes alive for up to 600ms if missed temporarily (persistence).
+   * keeping boxes alive for up to 1400ms if missed temporarily (anti-flicker persistence).
    */
   _smoothDetections(rawDetections) {
     const now = Date.now();
-    const MAX_AGE_MS = 600;
+    const MAX_AGE_MS = 1400;
     const ALPHA = 0.65;
 
     const computeBoxIoU = (b1, b2) => {
@@ -198,6 +198,10 @@ class DetectionOverlay {
       const fillTranslucent = isAnimal ? 'rgba(181, 222, 75, 0.10)' : 'rgba(28, 176, 246, 0.10)';
 
       this.ctx.save();
+      const ageMs = det.lastSeen ? (Date.now() - det.lastSeen) : 0;
+      if (ageMs > 700) {
+        this.ctx.globalAlpha = Math.max(0.35, 1 - (ageMs - 700) / 700);
+      }
 
       // Dashed bounding box matching Figma Quest Mode & Explore Mode
       this.ctx.lineWidth = isHighlighted ? 3.5 : 3;

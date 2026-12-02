@@ -18,6 +18,7 @@ from app.api.quest_adventure import router as quest_adventure_router
 from app.api.leaderboard import router as leaderboard_router
 from app.api.players import router as players_router
 from app.api.narration import router as narration_router
+from app.api.nesamate import router as nesamate_router
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -47,6 +48,7 @@ app.include_router(quest_adventure_router, prefix="/api")
 app.include_router(leaderboard_router, prefix="/api")
 app.include_router(players_router, prefix="/api")
 app.include_router(narration_router, prefix="/api")
+app.include_router(nesamate_router, prefix="/api")
 
 # Mount Frontend static files
 frontend_dir = settings.frontend_dir

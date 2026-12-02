@@ -13,10 +13,15 @@ try {
   Write-Host ("Health /api/health: " + $r.StatusCode)
 } catch { Write-Host "Health /api/health: GAGAL ($($_.Exception.Message))" }
 
-$tunnelErr = Join-Path $Root "tunnel.err.log"
-if (Test-Path -LiteralPath $tunnelErr) {
-  $m = Select-String -Path $tunnelErr -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" -AllMatches | Select-Object -Last 1
-  if ($m) { Write-Host ("URL tunnel terakhir: " + $m.Matches[0].Value) }
+$tunnelConfig = Join-Path $env:USERPROFILE ".cloudflared\config.yml"
+if (Test-Path -LiteralPath $tunnelConfig) {
+  Write-Host "URL tunnel tetap: https://wildex.my.id"
+} else {
+  $tunnelErr = Join-Path $Root "tunnel.err.log"
+  if (Test-Path -LiteralPath $tunnelErr) {
+    $m = Select-String -Path $tunnelErr -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" -AllMatches | Select-Object -Last 1
+    if ($m) { Write-Host ("URL tunnel terakhir: " + $m.Matches[0].Value) }
+  }
 }
 
 if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {

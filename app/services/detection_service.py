@@ -248,8 +248,9 @@ class DetectionService:
                 for det in detections:
                     # Only keep detections that belong to the active target
                     if content_repository.matches_quest_target(det.class_name, target_id):
-                        # Filter by per-class minimum threshold if caller did not explicitly override conf
-                        if confidence_threshold is None and det.confidence < target_min_conf:
+                        # Always enforce per-class minimum threshold in Quest mode
+                        # so low-conf noise (e.g. iguana ghost-scan) cannot slip through
+                        if det.confidence < target_min_conf:
                             continue
                         det.class_name = target_id
                         det.display_name = target_animal["common_name"]

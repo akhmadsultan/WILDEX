@@ -96,8 +96,8 @@
   width: 40px;
   height: 40px;
   border-radius: var(--r-pill);
-  background: #FFF8F0;
-  border: none;
+  background: var(--bg-app);
+  border: 1.5px solid var(--color-border);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   display: flex;
   align-items: center;
@@ -139,7 +139,7 @@
   overflow: hidden;
   width: 215px;
   height: 40px;
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: var(--r-pill);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   display: flex;
@@ -169,14 +169,14 @@
   font-family: var(--font-body);
   font-weight: 800;
   font-size: 15px;
-  color: var(--color-text-card);
-  text-shadow: 0 1px 0 rgba(255, 248, 240, 0.65);
+  color: var(--color-text);
+  text-shadow: 0 0 4px rgba(245, 241, 230, 0.9), 0 1px 0 rgba(245, 241, 230, 0.9);
 }
 
 .figma-timer-pill {
   width: 110px;
   height: 40px;
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: var(--r-pill);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   display: flex;
@@ -216,10 +216,13 @@
 }
 
 .home-logo-figma {
-  width: min(320px, 78vw);
-  max-height: 25vh;
+  width: min(335px, 84vw);
+  max-height: 22vh;
   height: auto;
   object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(31, 57, 44, 0.16));
+  animation: logoEntrance 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+             logoFloat 4.2s ease-in-out 650ms infinite;
 }
 
 .home-buttons-wrap {
@@ -268,12 +271,12 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(30px, 4.4vh, 42px);
-  color: #F5F5F5;
-  -webkit-text-stroke: 5px #E67C2E;
+  color: #F5F1E6;
+  -webkit-text-stroke: 4px #14261D;
   paint-order: stroke fill;
   text-align: center;
   line-height: 1.1;
-  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.16);
+  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.22);
 }
 
 .figma-instr-body {
@@ -358,8 +361,8 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 32px;
-  color: #F5F5F5;
-  -webkit-text-stroke: 5px #E67C2E;
+  color: #FFFFFF;
+  -webkit-text-stroke: 5px #1F392C;
   paint-order: stroke fill;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
   margin-bottom: 24px;
@@ -373,21 +376,21 @@
 .nameinput-input-figma {
   width: 100%;
   height: 74px;
-  background: linear-gradient(90deg, #FBB901 0%, #FFF146 46%, #FBB901 100%);
-  border: 2px solid #FBB901;
+  background: #FFFFFF;
+  border: 2px solid #1F392C;
   border-radius: 18px;
   padding: 0 18px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 28px;
-  color: #A24400;
+  color: #2B2B2B;
   text-align: center;
   outline: none;
-  box-shadow: inset 0 4px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.12);
 }
 
 .nameinput-input-figma::placeholder {
-  color: rgba(162, 68, 0, 0.5);
+  color: rgba(43, 43, 43, 0.42);
 }
 
 .nameinput-input-figma:focus {
@@ -424,10 +427,10 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(26px, 3.8vh, 34px);
-  color: #F5F5F5;
-  -webkit-text-stroke: 5px #E67C2E;
+  color: #F5F1E6;
+  -webkit-text-stroke: 4px #14261D;
   paint-order: stroke fill;
-  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.16);
+  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.22);
   margin-bottom: clamp(8px, 1.4vh, 16px);
 }
 
@@ -548,7 +551,7 @@
   transform: translateX(-50%);
   width: 337px;
   max-width: 90%;
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: 24px;
   box-shadow: var(--shadow-modal);
   padding: 16px 20px;
@@ -561,15 +564,15 @@
 
 .camera-hint-text {
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
-  color: var(--color-text-card);
+  color: var(--color-text);
 }
 
 .camera-streak-bar {
   width: 100%;
   height: 8px;
-  background: #EEDCC5;
+  background: #DCD5C2;
   border-radius: 4px;
   overflow: hidden;
 }
@@ -577,7 +580,7 @@
 .camera-streak-fill {
   width: 0%;
   height: 100%;
-  background: var(--color-explore);
+  background: var(--color-quest);
   border-radius: 4px;
   transition: width 100ms linear;
 }
@@ -589,12 +592,12 @@
   position: absolute;
   width: 64px;
   height: 64px;
-  border: 2px solid #FFD027;
+  border: 2px solid #AEBB76;
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(1.4);
   pointer-events: none;
   z-index: 45;
-  box-shadow: 0 0 10px rgba(255, 208, 39, 0.6), inset 0 0 8px rgba(255, 208, 39, 0.3);
+  box-shadow: 0 0 10px rgba(174, 187, 118, 0.6), inset 0 0 8px rgba(174, 187, 118, 0.3);
   animation: cameraFocusPulse 0.8s ease-out forwards;
 }
 
@@ -605,7 +608,7 @@
   left: 50%;
   width: 6px;
   height: 6px;
-  background: #FFD027;
+  background: #AEBB76;
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -669,9 +672,9 @@
 }
 
 .camera-zoom-btn.active {
-  background: #FFD027;
-  color: #2D2319;
-  box-shadow: 0 2px 8px rgba(255, 208, 39, 0.4);
+  background: #F5F1E6;
+  color: #1F392C;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* =========================================
@@ -695,7 +698,7 @@
 .wl-validation-card {
   width: 335px;
   max-width: 100%;
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: var(--r-card);
   box-shadow: var(--shadow-modal);
   padding: 30px 20px 24px 20px;
@@ -785,7 +788,7 @@
 
 .discovery-card-figma {
   width: 100%;
-  background: linear-gradient(135deg, #FDD523 0%, #FFF146 68.75%, #FBB901 100%);
+  background: linear-gradient(155deg, #97B462 0%, #E6DBA3 100%);
   border-radius: 25px;
   box-shadow: var(--shadow-modal);
   padding: 10px;
@@ -796,7 +799,7 @@
   width: 100%;
   max-height: calc(92dvh - 105px);
   overflow-y: auto;
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: 20px;
   padding: 18px 16px 20px 16px;
   display: flex;
@@ -811,7 +814,7 @@
   border-radius: var(--r-md);
   overflow: hidden;
   margin-bottom: 12px;
-  background: transparent;
+  background: var(--bg-card);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -831,8 +834,8 @@
   max-width: 280px;
   min-height: 48px;
   padding: 6px 14px;
-  background: linear-gradient(90deg, #FBB901 0%, #FFF146 46%, #FBB901 100%);
-  box-shadow: inset 0 4px 4px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(90deg, #E1D6A0 0%, #AEBB76 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
   border-radius: 15px;
   display: flex;
   align-items: center;
@@ -840,15 +843,15 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 24px;
-  color: #A24400;
+  color: #2B2B2B;
   margin-bottom: 12px;
 }
 
 /* ── Audio Narration Pill Player ───────────────────────── */
 .narration-player-pill {
   width: 267px;
-  background: #FFF0D6;
-  border: 1.5px solid var(--color-quest-lt);
+  background: #EAE4D3;
+  border: 1.5px solid #D0C9B5;
   border-radius: var(--r-pill);
   padding: 6px 14px 6px 8px;
   display: flex;
@@ -857,12 +860,12 @@
   margin-bottom: 16px;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 2px 5px rgba(230, 124, 46, 0.12);
+  box-shadow: 0 2px 5px rgba(31, 57, 44, 0.10);
   transition: transform var(--t-fast), background var(--t-fast);
 }
 
 .narration-player-pill:hover {
-  background: #FFE8C2;
+  background: #E1DAC6;
 }
 
 .narration-player-pill:active {
@@ -944,7 +947,7 @@
   font-family: var(--font-body);
   font-weight: 500;
   font-size: 14.5px;
-  color: #A24400;
+  color: #2B2B2B;
   line-height: 1.5;
   margin-bottom: 4px;
   text-align: center;
@@ -978,8 +981,8 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(40px, 5.5vh, 48px);
-  color: #F5F5F5;
-  -webkit-text-stroke: 5px #E67C2E;
+  color: #FFFFFF;
+  -webkit-text-stroke: 5px #1F392C;
   paint-order: stroke fill;
   text-shadow: 0 3px 4px rgba(0, 0, 0, 0.16);
   margin-bottom: clamp(10px, 1.4vh, 16px);
@@ -989,7 +992,7 @@
   font-family: var(--font-body);
   font-weight: 600;
   font-size: clamp(16px, 2.2vh, 20px);
-  color: var(--color-quest);
+  color: var(--color-text);
   line-height: 1.4;
   max-width: 280px;
   margin-bottom: 0;
@@ -1010,7 +1013,7 @@
 
 .completion-stat-card-figma {
   width: min(335px, 90vw);
-  background: #FFF8F0;
+  background: var(--bg-app);
   border-radius: 25px;
   box-shadow: var(--shadow-modal);
   padding: clamp(20px, 2.8vh, 30px) 18px;
@@ -1018,6 +1021,12 @@
   justify-content: space-around;
   text-align: center;
   margin-bottom: 20px;
+}
+
+.completion-sheet-figma .figma-btn-action {
+  background: var(--bg-app);
+  color: var(--color-quest);
+  border: 2px solid #FFFFFF;
 }
 
 .stat-item-label {
@@ -1065,8 +1074,8 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: clamp(32px, 4.4vh, 44px);
-  color: #F5F5F5;
-  -webkit-text-stroke: 5px #E67C2E;
+  color: #FFFFFF;
+  -webkit-text-stroke: 5px #1F392C;
   paint-order: stroke fill;
   text-shadow: 0 3px 4px rgba(0, 0, 0, 0.16);
   margin-bottom: 0;
@@ -1074,6 +1083,7 @@
 
 .lb-sheet-figma {
   flex: 1;
+  min-height: 0;
   width: 100%;
   background: var(--bg-yellow);
   border-radius: 50px 50px 0 0;
@@ -1085,13 +1095,54 @@
 
 .lb-list-figma {
   flex: 1;
+  min-height: 0;
   width: 100%;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: 4px 0 max(24px, env(safe-area-inset-bottom)) 0;
+  padding: 4px 0 max(36px, env(safe-area-inset-bottom)) 0;
+}
+
+.lb-pagination-figma {
+  width: min(320px, 88vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 6px 0 8px 0;
+  flex-shrink: 0;
+}
+
+.lb-page-btn {
+  background: var(--bg-app);
+  color: var(--color-quest);
+  border: 2px solid #FFFFFF;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.lb-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.lb-page-indicator {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .lb-row-figma {
@@ -1117,9 +1168,9 @@
   width: 30px;
   height: 30px;
   border-radius: var(--r-pill);
-  background: #F5F5F5;
-  border: 2px solid #FBB901;
-  color: #BF6731;
+  background: var(--bg-app);
+  border: 2px solid #1F392C;
+  color: #1F392C;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 16px;
@@ -1129,21 +1180,21 @@
 }
 
 .lb-rank-circle.top1 {
-  background: #FFF200;
-  border-color: #E67C2E;
-  color: #BF6731;
+  background: #E6DBA3;
+  border-color: #1F392C;
+  color: #1F392C;
 }
 
 .lb-rank-circle.top2 {
-  background: #B6B8B7;
-  border-color: #B6B8B7;
-  color: #FFFFFF;
+  background: #DCDCDC;
+  border-color: #2B2B2B;
+  color: #2B2B2B;
 }
 
 .lb-rank-circle.top3 {
-  background: #D27C4F;
-  border-color: #D27C4F;
-  color: #FFFFFF;
+  background: #AEBB76;
+  border-color: #1F392C;
+  color: #1F392C;
 }
 
 .lb-player-name {
@@ -1158,4 +1209,185 @@
   font-weight: 700;
   font-size: 16px;
   color: #2B2B2B;
+}
+
+/* NesaMate Return CTA (shown after HTTP 200 completed event) */
+.nesamate-return-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(300px, 84vw);
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #AEBB76 0%, #97B462 100%);
+  border: 2px solid #F5F1E6;
+  box-shadow: 0 4px 0 #14261D;
+  color: #1F392C;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  margin: 10px auto 16px;
+  flex-shrink: 0;
+}
+
+.nesamate-return-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #14261D;
+}
+
+/* =========================================
+   12. PLAYFUL MICRO-INTERACTIONS & MOTION
+   ========================================= */
+@keyframes logoEntrance {
+  0%   { opacity: 0; transform: scale(0.76) translateY(-18px) rotate(-3deg); }
+  70%  { opacity: 1; transform: scale(1.05) translateY(3px) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-7px) rotate(0.8deg); }
+}
+
+@keyframes btnStaggerUp {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes btnShimmerSweep {
+  0%   { transform: translateX(-140%) skewX(-20deg); }
+  35%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@keyframes iconFloatBob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-5px) scale(1.04); }
+}
+
+@keyframes silhouetteFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-6px) scale(1.025); }
+}
+
+@keyframes cardSpringUp {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes badgePopSpin {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+  70%  { opacity: 1; transform: scale(1.12) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes itemCascadeIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes rowCascadeUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Home buttons staggered spring reveal */
+#screen-home.active .home-buttons-wrap > * {
+  animation: btnStaggerUp 480ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+#screen-home.active .home-buttons-wrap > *:nth-child(1) { animation-delay: 90ms; }
+#screen-home.active .home-buttons-wrap > *:nth-child(2) { animation-delay: 170ms; }
+#screen-home.active .home-buttons-wrap > *:nth-child(3) { animation-delay: 250ms; }
+
+/* Subtle gloss sweep across primary Quest CTA */
+.home-btn-quest,
+.figma-btn-action {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-btn-quest::after,
+.figma-btn-action::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  pointer-events: none;
+  animation: btnShimmerSweep 4.8s ease-in-out infinite;
+}
+
+/* Hover lift on desktop pointers */
+@media (hover: hover) {
+  .btn:hover:not(:disabled):not(:active) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+}
+
+/* Banners & floating icons */
+.figma-banner-icon,
+.lb-trophy-figma {
+  animation: iconFloatBob 3.2s ease-in-out infinite;
+}
+
+.clue-silhouette-box img,
+.clue-silhouette-box svg {
+  animation: silhouetteFloat 3.6s ease-in-out infinite;
+}
+
+/* Staggered instruction steps & clue points */
+.game-screen.active .figma-step-item,
+.game-screen.active .clue-list-figma li {
+  animation: itemCascadeIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.game-screen.active .figma-step-item:nth-child(1),
+.game-screen.active .clue-list-figma li:nth-child(1) { animation-delay: 60ms; }
+.game-screen.active .figma-step-item:nth-child(2),
+.game-screen.active .clue-list-figma li:nth-child(2) { animation-delay: 130ms; }
+.game-screen.active .figma-step-item:nth-child(3),
+.game-screen.active .clue-list-figma li:nth-child(3) { animation-delay: 200ms; }
+.game-screen.active .clue-list-figma li:nth-child(4) { animation-delay: 270ms; }
+
+/* Cards & modals spring pop */
+.game-screen.active .nameinput-card-figma,
+.game-screen.active .completion-stat-card-figma {
+  animation: cardSpringUp 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.wl-validation-overlay[style*="flex"] .wl-validation-icon-circle {
+  animation: badgePopSpin 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.modal-overlay.open .discovery-image-box img {
+  animation: silhouetteFloat 3.8s ease-in-out 250ms infinite;
+}
+
+/* Leaderboard rows cascade */
+.lb-row-figma {
+  animation: rowCascadeUp 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lb-row-figma:nth-child(1)  { animation-delay: 30ms; }
+.lb-row-figma:nth-child(2)  { animation-delay: 65ms; }
+.lb-row-figma:nth-child(3)  { animation-delay: 100ms; }
+.lb-row-figma:nth-child(4)  { animation-delay: 135ms; }
+.lb-row-figma:nth-child(5)  { animation-delay: 170ms; }
+.lb-row-figma:nth-child(6)  { animation-delay: 205ms; }
+.lb-row-figma:nth-child(7)  { animation-delay: 240ms; }
+.lb-row-figma:nth-child(8)  { animation-delay: 275ms; }
+.lb-row-figma:nth-child(9)  { animation-delay: 310ms; }
+.lb-row-figma:nth-child(10) { animation-delay: 345ms; }
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

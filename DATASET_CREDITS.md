@@ -19,6 +19,14 @@ All Roboflow Universe datasets below are public and licensed under **CC BY 4.0**
 | Iguana (yolov8-8bfn8) v6 — merged earlier | https://universe.roboflow.com/yolov8-8bfn8/iguana-i4rax/dataset/6 | CC BY 4.0 | iguana |
 | Spotting_Chicken (yolotrain) v5 | https://universe.roboflow.com/yolotrain/spotting_chicken/dataset/5 | CC BY 4.0 | chicken (rooster + hen merged) |
 | Chicken Detection and Tracking (chickens) v12 | https://universe.roboflow.com/chickens/chicken-detection-and-tracking/dataset/12 | Public Domain | chicken (rooster remapped) |
+| Duck Detector (applied-robotic-concepts) v1 | https://universe.roboflow.com/applied-robotic-concepts/duck-detector/dataset/1 | CC BY 4.0 | duck (domestic & farm ducks, base-deduped) |
+| Pateros-Ducks 2 (vitors-workspace-fgsfb) v4 | https://universe.roboflow.com/vitors-workspace-fgsfb/pateros-ducks-2/dataset/4 | CC BY 4.0 | duck (Pateros domestic ducks) |
+| Duck Detection and Counting (duck-count-detection) v4 | https://universe.roboflow.com/duck-count-detection/duck-detection-and-counting/dataset/4 | CC BY 4.0 | duck (Muscovy & Pateros) |
+| Peacock (psg-tech-lxlc6) v5 | https://universe.roboflow.com/psg-tech-lxlc6/peacock-7qkue/dataset/5 | CC BY 4.0 | peacock |
+| Peacock Detection (research-project-swjoo) v1 | https://universe.roboflow.com/research-project-swjoo/peacock-detection-elb7k/dataset/1 | CC BY 4.0 | peacock (MalePeacock & Female Peacock) |
+| Peafowl 2 (wiings) v1 | https://universe.roboflow.com/wiings/peafowl2/dataset/1 | CC BY 4.0 | peacock (Indian-Peafowl) |
+| Chicken Detection (poultry-detection) v1 | https://universe.roboflow.com/poultry-detection/chicken-detection-xdhcf/dataset/1 | CC BY 4.0 | chicken (Home, Orpington, Poland, Susseks) |
+| CritterCompass (crittercompass) v11 — Domestic Chicken | https://universe.roboflow.com/crittercompass/crittercompass/dataset/11 | CC BY 4.0 | chicken (Domestic Chicken) |
 
 ## Wikimedia Commons / Openverse
 

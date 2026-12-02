@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="assets/images/logo-hunt-n-fun.png">
+  <link rel="icon" type="image/png" href="assets/images/logo-hunt-n-fun.png?v=20261201c">
 
-  <link rel="stylesheet" href="css/tokens.css?v=20261124">
-  <link rel="stylesheet" href="css/base.css?v=20261124">
-  <link rel="stylesheet" href="css/layout.css?v=20261124">
-  <link rel="stylesheet" href="css/components.css?v=20261124">
-  <link rel="stylesheet" href="css/responsive.css?v=20261124">
+  <link rel="stylesheet" href="css/tokens.css?v=20261201c">
+  <link rel="stylesheet" href="css/base.css?v=20261201c">
+  <link rel="stylesheet" href="css/layout.css?v=20261201c">
+  <link rel="stylesheet" href="css/components.css?v=20261201c">
+  <link rel="stylesheet" href="css/responsive.css?v=20261201c">
 </head>
 <body>
 
@@ -33,9 +33,9 @@
          SCREEN 1 — HOME (Figma 4:2)
          ══════════════════════════════════════════ -->
     <section id="screen-home" class="game-screen active" aria-label="Menu Utama">
-      <!-- Logo Hunt & Fun -->
+      <!-- Logo WILDEX -->
       <div class="home-logo-wrap">
-        <img src="assets/images/logo-hunt-n-fun.png" alt="Hunt &amp; Fun WILDEX" class="home-logo-figma">
+        <img src="assets/images/logo-hunt-n-fun.png?v=20261201c" alt="WILDEX" class="home-logo-figma">
       </div>
 
       <!-- 3 Tombol Pill Figma -->
@@ -94,7 +94,7 @@
             <div class="figma-step-num">3.</div>
             <div>
               <div class="figma-step-title">Pelajari &amp; Lewati Tantangan</div>
-              <div class="figma-step-desc">Pecahkan seluruh siluet dalam waktu 15 menit</div>
+              <div class="figma-step-desc">Pecahkan seluruh siluet dalam waktu 10 menit</div>
             </div>
           </div>
         </div>
@@ -115,7 +115,7 @@
       <div class="nameinput-card-figma">
         <h2 class="nameinput-title-figma">Masukkan Nama</h2>
         <div class="nameinput-input-wrap">
-          <input type="text" id="input-quest-username" class="nameinput-input-figma" maxlength="15" placeholder="Namamu...">
+          <input type="text" id="input-quest-username" class="nameinput-input-figma" maxlength="32" placeholder="Namamu...">
         </div>
         <button class="btn figma-btn-action" id="btn-confirm-name-input" style="width:280px;height:55px;">
           Lanjut
@@ -140,7 +140,7 @@
           </div>
           <div class="figma-timer-pill" id="quest-timer-pill-clue">
             <img src="assets/icons/icon-timer.svg" class="figma-timer-icon" alt="">
-            <span class="quest-timer-val">15:00</span>
+            <span class="quest-timer-val">10:00</span>
           </div>
         </div>
 
@@ -183,7 +183,7 @@
           </div>
           <div class="figma-timer-pill" id="quest-timer-pill-cam">
             <img src="assets/icons/icon-timer.svg" class="figma-timer-icon" alt="">
-            <span class="quest-timer-val">15:00</span>
+            <span class="quest-timer-val">10:00</span>
           </div>
         </div>
 
@@ -313,6 +313,9 @@
         <div class="lb-list-figma" id="leaderboard-list-container">
           <!-- Rendered by leaderboard.js matching Figma rows -->
         </div>
+        <a href="https://nesamate.vercel.app/?screen=challenge" class="btn nesamate-return-btn" id="btn-nesamate-return-lb" style="display:none;">
+          🌿 Kembali ke NesaMate
+        </a>
       </div>
     </section><!-- /screen-leaderboard -->
 
@@ -365,7 +368,7 @@
 
 
 <!-- Bootstrap JS -->
-<script type="module" src="js/app.js?v=20261127"></script>
+<script type="module" src="js/app.js?v=20261201c"></script>
 
 </body>
 </html>

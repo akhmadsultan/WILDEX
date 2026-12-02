@@ -203,3 +203,51 @@ def test_check_quest_missing_confidences_fail_closed(client):
     })
     assert resp3.json()["completed"] is True
 
+
+def test_change_target_no_spoiler_and_partial_leaderboard(client):
+    uname = f"Partial_{uuid.uuid4().hex[:6]}"
+    start_resp = client.post("/api/quest-adventure/start", json={"username": uname})
+    assert start_resp.status_code == 200
+    data = start_resp.json()
+    session_id = data["session_id"]
+    player_id = data["player_id"]
+
+    # Skip target must NOT spoil the new animal's common_name in message
+    skip_resp = client.post(
+        "/api/quest-adventure/change-target",
+        json={"session_id": session_id, "player_id": player_id},
+    )
+    assert skip_resp.status_code == 200
+    skip_data = skip_resp.json()
+    new_target = skip_data["target_animal"]
+    assert new_target["common_name"].lower() not in skip_data["message"].lower()
+
+    # Validate 1 animal only (incomplete 1/8 session)
+    val_resp = client.post(
+        "/api/quest-adventure/validate",
+        json={
+            "session_id": session_id,
+            "player_id": player_id,
+            "animal_id": new_target["animal_id"],
+            "detected_classes": [new_target["animal_id"]],
+            "confidences": {new_target["animal_id"]: 0.85},
+        },
+    )
+    assert val_resp.status_code == 200
+    assert val_resp.json()["validated"] is True
+
+    # Incomplete session must appear in leaderboard with completed_count=1
+    match = None
+    for page_offset in range(0, 500, 100):
+        lb_resp = client.get(f"/api/leaderboard/fastest?limit=100&offset={page_offset}")
+        assert lb_resp.status_code == 200
+        rows = lb_resp.json()
+        match = next((r for r in rows if r["player_id"] == player_id), None)
+        if match is not None or len(rows) < 100:
+            break
+    assert match is not None
+    assert match["completed_count"] == 1
+    assert match["total_animals"] == 8
+    assert match["completion_time_seconds"] >= 1.0
+
+

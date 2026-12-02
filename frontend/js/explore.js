@@ -5,7 +5,7 @@
  */
 import { camera } from './camera.js';
 import { api } from './api.js';
-import { detectionOverlay } from './detection-overlay.js?v=20261122';
+import { detectionOverlay } from './detection-overlay.js?v=20261128e';
 import { storage } from './storage.js';
 import { ui } from './ui.js';
 
@@ -249,11 +249,11 @@ class ExploreController {
         return;
       }
 
-      // Quest mode uses conf=0.25 so raw candidate detections reach backend, where per-class
-      // thresholds (e.g. peacock: 0.30, iguana: 0.35) and streak validation are enforced.
+      // Quest mode uses conf=0.20 so raw candidate detections reach backend, where per-class
+      // thresholds (e.g. peacock: 0.24, duck: 0.25, chicken: 0.25, iguana: 0.50) are enforced.
       // Explore (yolo11n): pakai slider user (default 0.35).
       const conf = this.currentMode === 'quest'
-        ? 0.25
+        ? 0.20
         : storage.getPreference('confidenceThreshold', 0.35);
       const startTime = performance.now();
       // Pass mode so backend routes to the correct model:
@@ -285,7 +285,7 @@ class ExploreController {
 
         // If quest mode active, forward to quest adventure controller
         if (this.currentMode === 'quest' && typeof this.onQuestDetections === 'function') {
-          this.onQuestDetections(response.detections);
+          this.onQuestDetections(response.detections, response.image_width, response.image_height);
         }
       }
     } catch (err) {

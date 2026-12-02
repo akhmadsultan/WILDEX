@@ -68,7 +68,7 @@ class NarrationController {
     this.currentAnimalId = animalId.toLowerCase().trim().replace(/ /g, '_');
     
     // First try pre-generated static audio (0ms latency, works offline)
-    const staticUrl = `assets/audio/narration/${encodeURIComponent(this.currentAnimalId)}.mp3?v=20261127`;
+    const staticUrl = `assets/audio/narration/${encodeURIComponent(this.currentAnimalId)}.mp3?v=20261129`;
     const apiUrl = `/api/narration/${encodeURIComponent(this.currentAnimalId)}`;
 
     this.audio.pause();

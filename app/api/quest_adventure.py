@@ -30,8 +30,8 @@ from app.database import (
 logger = logging.getLogger("ai_wildlife.quest_adventure")
 router = APIRouter(prefix="/quest-adventure", tags=["Quest Adventure (8 Animals)"])
 
-# Quest time limit: 15 minutes
-QUEST_TIME_LIMIT_SECONDS = 900
+# Quest time limit: 10 minutes
+QUEST_TIME_LIMIT_SECONDS = 600
 
 # Minimum confidence (0-1) yang diterima untuk memvalidasi quest target.
 # Farell < nilai ini dicurigai false positive (mis. handuk/bantal mirip iguana),
@@ -151,7 +151,7 @@ def change_quest_target(payload: QuestChangeTargetRequest):
         success=True,
         session_id=session["session_id"],
         target_animal=QuestAnimalItem(**new_target),
-        message=f"Target diganti ke {new_target.get('common_name', 'hewan lain')}. Kamu bisa mencari hewan sebelumnya nanti.",
+        message="Target diganti ke satwa lain! Amati siluet dan petunjuk barunya.",
     )
 
 

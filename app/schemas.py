@@ -265,6 +265,8 @@ class LeaderboardFastestItem(BaseModel):
     player_id: str
     username: str
     avatar: str
+    completed_count: int = 8
+    total_animals: int = 8
     completion_time_seconds: float
     formatted_time: str
     total_xp: int
@@ -294,4 +296,35 @@ class ExploreDiscoveryResponse(BaseModel):
     total_xp: int
     is_first_discovery: bool
     discovery_card: Optional[Dict[str, Any]] = None
+
+
+# --- NesaMate Portal Integration Schemas ---
+
+class NesaMateVerifyRequest(BaseModel):
+    token: str = Field(..., min_length=1)
+
+
+class NesaMateVerifyResponse(BaseModel):
+    valid: bool
+    visitor_id: Optional[int] = None
+    post_id: Optional[int] = None
+    display_name: Optional[str] = None
+    email: Optional[str] = None
+    message: Optional[str] = None
+
+
+class NesaMateEventRequest(BaseModel):
+    visitor_id: int
+    event_type: str = Field(..., min_length=1)
+    event_id: Optional[str] = None
+    score: Optional[int] = None
+    duration_s: Optional[int] = None
+    payload: Optional[Dict[str, Any]] = None
+
+
+class NesaMateEventResponse(BaseModel):
+    sent: bool
+    event_id: str
+    status_code: Optional[int] = None
+    detail: Optional[str] = None
 

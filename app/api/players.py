@@ -10,10 +10,10 @@ from app.schemas import (
 )
 from app.database import (
     get_or_create_player,
+    get_player_by_id,
     add_player_xp,
     record_discovery,
     get_player_discoveries,
-    get_db_connection,
 )
 from app.repositories.content_repository import content_repository
 
@@ -29,14 +29,10 @@ def get_or_create_profile(payload: PlayerProfileRequest):
 
 @router.get("/{player_id}", response_model=PlayerProfileResponse, summary="Get player profile details")
 def get_player(player_id: str):
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM players WHERE player_id = ?", (player_id,))
-    row = cursor.fetchone()
-    conn.close()
+    row = get_player_by_id(player_id)
     if not row:
         raise HTTPException(status_code=404, detail="Player not found.")
-    return PlayerProfileResponse(**dict(row))
+    return PlayerProfileResponse(**row)
 
 
 @router.get("/{player_id}/journal", summary="Get wildlife discoveries collection for player")

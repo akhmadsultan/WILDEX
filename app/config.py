@@ -1,12 +1,16 @@
 import os
 from pathlib import Path
 from typing import List, Dict
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 # Base directories
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "app" / "data"
 FRONTEND_DIR = BASE_DIR / "frontend"
+
+# Load .env without overriding explicitly exported environment variables
+load_dotenv(BASE_DIR / ".env", override=False)
 
 
 class Settings(BaseModel):
@@ -23,15 +27,15 @@ class Settings(BaseModel):
     confidence_threshold: float = Field(default_factory=lambda: float(os.getenv("CONFIDENCE_THRESHOLD", "0.35")))
     quest_confidence_threshold: float = Field(default_factory=lambda: float(os.getenv("QUEST_CONFIDENCE_THRESHOLD", "0.45")))
     quest_class_min_confidence: Dict[str, float] = Field(default_factory=lambda: {
-        "iguana": 0.35,
+        "iguana": 0.50,
         "deer": 0.45,
         "pigeon": 0.40,
-        "goose": 0.35,
-        "duck": 0.35,
-        "peacock": 0.30,
-        "muntjac": 0.35,
-        "spotted_deer": 0.35,
-        "chicken": 0.35,
+        "goose": 0.40,
+        "duck": 0.22,
+        "peacock": 0.26,
+        "muntjac": 0.40,
+        "spotted_deer": 0.42,
+        "chicken": 0.26,
     })
     inference_img_size: int = Field(default_factory=lambda: int(os.getenv("INFERENCE_IMG_SIZE", "640")))
     quest_inference_img_size: int = Field(default_factory=lambda: int(os.getenv("QUEST_INFERENCE_IMG_SIZE", "416")))
@@ -41,6 +45,14 @@ class Settings(BaseModel):
     # Security & Logging
     cors_origins: List[str] = ["*"]
     log_level: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "info"))
+
+    # Database (PostgreSQL / Supabase URI; leave empty for local SQLite)
+    database_url: str = Field(default_factory=lambda: os.getenv("DATABASE_URL", "").strip())
+
+    # NesaMate Portal Integration (Pos 3)
+    nesamate_base_url: str = Field(default_factory=lambda: os.getenv("NESAMATE_BASE_URL", "").strip().rstrip("/"))
+    nesamate_pos_key: str = Field(default_factory=lambda: os.getenv("NESAMATE_POS_KEY", "").strip())
+    nesamate_post_id: int = Field(default_factory=lambda: int(os.getenv("NESAMATE_POST_ID", "3")))
 
     # Paths
     base_dir: Path = BASE_DIR
